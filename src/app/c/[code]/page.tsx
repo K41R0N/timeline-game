@@ -1,7 +1,13 @@
 import Link from 'next/link';
-import { ChallengeRound, challengeFromCode, loadRoster, parseScore } from '@/lib';
+import { ChallengeRound, challengeCard, challengeFromCode, loadRoster, pageMetadata, parseScore, previewImagePath } from '@/lib';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: SearchParams }) {
+  const code = decodeURIComponent((await params).code);
+  const score = parseScore((await searchParams).vs);
+  return pageMetadata(challengeCard(await loadRoster(), code, score), previewImagePath({ daily: null, style: 'hard', code, toBeat: score }));
+}
 
 /** A shared free-play puzzle, rebuilt on the server from the people its code names. */
 export default async function ChallengePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: SearchParams }) {

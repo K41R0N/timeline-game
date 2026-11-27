@@ -1,4 +1,9 @@
+import { dailyMetadata } from '../metadata';
 import { StylePage, type SearchParams } from '../StylePage';
+
+export function generateMetadata({ params, searchParams }: { params: Promise<{ n: string }>; searchParams: SearchParams }) {
+  return dailyMetadata('medium', params, searchParams);
+}
 
 /** Daily puzzle n, played Medium: fill the blanks. */
 export default function MediumDailyPage({ params, searchParams }: { params: Promise<{ n: string }>; searchParams: SearchParams }) {

@@ -48,6 +48,7 @@ export * from './utils/daily';
 export * from './utils/dailyProgress';
 export * from './utils/share';
 export * from './utils/challenge';
+export * from './utils/previewCard';
 
 // Data
 export { loadRoster } from './data/roster';
