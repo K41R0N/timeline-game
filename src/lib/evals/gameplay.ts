@@ -6,7 +6,6 @@
 import { fromPuzzleRow, scheduleProblems, type PuzzleRow, type ScheduleFile } from '../data/dailySchedule';
 import { fromRosterRow, type RosterPerson } from '../data/roster';
 import { styleScheduleProblems, type StyleEntryRow, type StyleScheduleFile } from '../data/styleSchedule';
-import { areContemporaries } from '../utils/ChainAnalyzer';
 import { buildStylePuzzle, countArrangements, linksWithMargin, patternIsUnique, type ChainStyle, type StylePuzzle } from '../utils/chainPuzzle';
 import type { DateKey } from '../utils/daily';
 import { chainShape, DIFFICULTY_BANDS, fitsBand, pickTargets } from '../utils/difficulty';
@@ -49,12 +48,6 @@ function mediumIsValid(puzzle: StylePuzzle, roster: RosterPerson[]): boolean {
   });
 }
 
-/** Share of decoys whose life overlaps someone in the chain: a decoy who overlaps nobody gives itself away. */
-function decoysThatBlendIn(puzzles: StylePuzzle[]): number {
-  const decoys = puzzles.flatMap(p => p.decoys.map(decoy => p.chain.some(person => areContemporaries(person, decoy))));
-  return share(decoys.filter(Boolean).length, decoys.length);
-}
-
 /** The most times one person appears in any run of consecutive days, given each day's people. */
 function maxRepeatsInWindow(days: string[][]): number {
   let worst = 0;
@@ -91,7 +84,7 @@ function styleMetrics(style: ChainStyle, input: GameplayInput, byId: Map<string,
   const valid = (p: StylePuzzle) => (style === 'easy' ? easyIsValid(p) : mediumIsValid(p, input.roster));
   const all = [...daily, ...deals];
   const name = style === 'easy' ? 'Easy' : 'Medium';
-  const metrics: Metric[] = [
+  return [
     { id: `${style}.deals_valid`, label: `${name} free-play deals that are valid puzzles`, value: share(deals.filter(valid).length, input.draws), gate: { op: '==', target: 1 } },
     { id: `${style}.deals_failed`, label: `${name} free-play deals that found no puzzle`, value: failed, gate: { op: '==', target: 0 } },
     { id: `${style}.deal_ms_p95`, label: `${name} free-play deal time, 95th percentile (ms)`, value: Math.round(percentile(times, 95)), gate: { op: '<=', target: MAX_DEAL_MS } },
@@ -111,10 +104,6 @@ function styleMetrics(style: ChainStyle, input: GameplayInput, byId: Map<string,
     { id: `${style}.chain_fame_median`, label: `${name} chain people: median language editions`, value: fame(byId, all.flatMap(p => p.chain)), better: 'higher' },
     { id: `${style}.early_share`, label: `${name} puzzles whose first target was born before ${EARLY_YEAR}`, value: share(all.filter(p => p.a.birthYear < EARLY_YEAR).length, all.length), better: 'higher' },
   ];
-  if (style === 'easy') {
-    metrics.push({ id: 'easy.decoys_blend_in', label: 'Easy decoys that overlap someone in the chain', value: decoysThatBlendIn(all), better: 'higher' });
-  }
-  return metrics;
 }
 
 function hardMetrics(input: GameplayInput, byId: Map<string, RosterPerson>, now: () => number): Metric[] {

@@ -34,7 +34,7 @@ describe('gameplay eval', () => {
   it('reports every quality metric as a number in range', () => {
     for (const metric of metrics.filter(m => !m.gate)) {
       expect(Number.isFinite(metric.value), metric.id).toBe(true);
-      if (metric.id.endsWith('_share') || metric.id.endsWith('blend_in')) expect(metric.value).toBeLessThanOrEqual(1);
+      if (metric.id.endsWith('_share')) expect(metric.value).toBeLessThanOrEqual(1);
       expect(metric.value).toBeGreaterThanOrEqual(0);
     }
   });
