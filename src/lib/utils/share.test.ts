@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { challengeUrl, dailyUrl, hardLinks, scoreLine, scoreValue, shareText } from './share';
+import { challengeUrl, dailyUrl, hardLinks, scoreLine, scoreValue, sharePayload, shareText } from './share';
 
 const targets: [string, string] = ['Cleopatra', 'Napoleon'];
 
@@ -51,5 +51,25 @@ describe('hardLinks', () => {
     const chain = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
     const badges = [{ kind: 'clutch' as const, from: { id: 'b' }, to: { id: 'c' } }, { kind: 'longBridge' as const, person: { id: 'c' } }];
     expect(hardLinks(chain, badges)).toEqual(['plain', 'clutch', 'plain']);
+  });
+});
+
+describe('sharePayload', () => {
+  const ids = { style: 'hard' as const, targets: ['Q517', 'Q937'] as [string, string], chain: [], decoys: [] };
+  const score = { style: 'hard' as const, strokes: 3, par: 4, links: [], wildCards: 0 };
+
+  it('links a free-play round to its challenge', () => {
+    const payload = sharePayload(score, { kind: 'challenge' }, ids, targets, 'https://example.test');
+    expect(payload?.url).toBe('https://example.test/c/h-ed-q1?vs=3');
+    expect(payload?.text.endsWith(payload.url)).toBe(true);
+    expect(payload?.score).toBe(3);
+  });
+
+  it('links a daily round to the daily puzzle', () => {
+    expect(sharePayload(score, { kind: 'daily', number: 5 }, ids, targets, 'https://example.test')?.url).toBe('https://example.test/daily/5?vs=3');
+  });
+
+  it('gives no payload when a person has no Wikidata id', () => {
+    expect(sharePayload(score, { kind: 'challenge' }, { ...ids, targets: ['custom-1', 'Q937'] }, targets, 'o')).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import { PlacementReveal } from './ui/PlacementReveal';
 import { HintButton } from './ui/HintButton';
 import { DetailPanel } from './ui/DetailPanel';
 import { ScorePlates, type ScoreTone } from './ui/ScorePlates';
+import { BeatPlate } from './ui/Versus';
 import { STYLE_TEXT } from './ui/styles';
 import { HistoricalFigure } from '../types/HistoricalFigure';
 import { WikipediaService, lookupFailureMessage } from '../services/WikipediaService';
@@ -19,6 +20,7 @@ import { finalChain, type StyleBadge } from '../utils/style';
 import { countStrokes, hintPolicy, type Difficulty } from '../utils/GameLogic';
 import { roundCompletedProps, type RoundContext } from '../utils/roundEvents';
 import type { DailyResult, RoundSave, SavedHintName } from '../utils/dailyProgress';
+import { hardSharePayload, type ShareWhere } from '../utils/share';
 
 /** A person on a par chain: identity and years, from the roster or a daily puzzle's snapshot. */
 export type ParPerson = Pick<RosterPerson, 'id' | 'name' | 'birthYear' | 'deathYear' | 'birthApproximate' | 'deathApproximate'>;
@@ -49,6 +51,10 @@ export interface GameRoundProps {
   endExtra?: ReactNode;
   /** Free play or a daily puzzle, attached to every round event. */
   analyticsContext: RoundContext;
+  /** The sharer's strokes, when the round was opened from a link that carried them. */
+  toBeat?: number | null;
+  /** Where the end screen's Share link leads; without it there is no Share button. */
+  share?: ShareWhere | null;
 }
 
 /** One round: the board, strokes and par, search, hints, the placement reveal and the end screen. */
@@ -68,6 +74,8 @@ export function GameRound({
   endHeading,
   endExtra,
   analyticsContext,
+  toBeat = null,
+  share = null,
 }: GameRoundProps) {
   const [figures, setFigures] = useState<HistoricalFigure[]>(initial?.figures ?? [targetA, targetB]);
   const [hintsUsed, setHintsUsed] = useState(initial?.hintsUsed ?? 0);
@@ -296,6 +304,21 @@ export function GameRound({
     analytics.track('hint_taken', { costs_stroke: policy.costsStroke, ...analyticsContext });
   };
 
+  const sharePayloadFor = () => {
+    if (!share) return null;
+    const payload = hardSharePayload({
+      strokes,
+      par,
+      chain: winningChain,
+      badges: winningBadges,
+      wildCards: policy.costsStroke ? hintsUsed : 0,
+      targets: [earlierTarget, laterTarget],
+      where: share,
+      origin: window.location.origin,
+    });
+    return payload && { payload, context: analyticsContext };
+  };
+
   const parText = par ?? (parUnavailable ? '–' : '…');
   const scoreTone: ScoreTone = hasWon && par !== null && strokes < par ? 'under' : par !== null && strokes > par ? 'over' : 'even';
 
@@ -329,7 +352,10 @@ export function GameRound({
                 New game
               </button>
             )}
-            <ScorePlates strokes={strokes} par={parText} tone={scoreTone} className="ml-auto lg:hidden" />
+            <div className="ml-auto flex items-center gap-1.5 lg:hidden">
+              {toBeat !== null && <BeatPlate value={toBeat} />}
+              <ScorePlates strokes={strokes} par={parText} tone={scoreTone} />
+            </div>
           </div>
 
           <h1 className="type-display mt-2 text-[24px] font-extrabold uppercase leading-[1.02] tracking-[0.01em] text-[var(--table-ink)] [text-shadow:none] lg:mt-5 lg:text-[34px]">
@@ -341,7 +367,10 @@ export function GameRound({
           {figures.length <= 2 && !hasWon && (
             <p className="mt-1.5 text-[13px] leading-snug text-[var(--table-muted)] lg:mt-3 lg:text-sm">Play people alive at the same time to link the gold cards.</p>
           )}
-          <ScorePlates strokes={strokes} par={parText} tone={scoreTone} large className="mt-6 hidden lg:inline-flex" />
+          <div className="mt-6 hidden items-center gap-2 lg:flex">
+            <ScorePlates strokes={strokes} par={parText} tone={scoreTone} large />
+            {toBeat !== null && <BeatPlate value={toBeat} large />}
+          </div>
         </header>
 
         <div className="relative z-20 order-3 shrink-0 border-t border-[var(--table-line)] bg-[var(--table-deep)] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:mt-auto lg:border-t-0 lg:pb-6">
@@ -406,6 +435,8 @@ export function GameRound({
           playAgainLabel={endActionLabel}
           heading={endHeading}
           extra={endExtra}
+          toBeat={toBeat}
+          share={sharePayloadFor()}
         />
       )}
     </div>

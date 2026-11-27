@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import type { StylePuzzleData } from '../data/styleSchedule';
 import { useDailyProgress, updateDailyProgress } from '../hooks/useDailyProgress';
 import { usePortraits } from '../hooks/usePortraits';
+import { useChallengeOpened } from '../hooks/useChallengeOpened';
+import { styleSharePayload } from '../utils/share';
 import { analytics, currentTime } from '../services/analytics';
 import { chainRoundStartedProps, type RoundContext } from '../utils/roundEvents';
 import { weekdayName } from '../utils/daily';
@@ -34,6 +36,8 @@ interface DailyStyleRoundProps {
   todayNumber: number;
   /** When the next puzzle goes live, in epoch milliseconds. */
   nextSwitchAt: number;
+  /** The sharer's score from a shared link, or null. */
+  toBeat: number | null;
 }
 
 /** An Easy or Medium daily puzzle: today's scored attempt, a resumed one, its result, or practice on a past puzzle. */
@@ -43,9 +47,34 @@ export function DailyStyleRound(props: DailyStyleRoundProps) {
   return <LoadedStyleRound {...props} progress={progress} />;
 }
 
-function ResultView({ puzzle, attempt, title, onPractice, countdown, onHome }: { puzzle: StylePuzzleData; attempt: { result: Result | null }; title: string; onPractice: (() => void) | null; countdown: React.ReactNode; onHome: () => void }) {
+function ResultView({
+  puzzle,
+  attempt,
+  title,
+  onPractice,
+  countdown,
+  onHome,
+  toBeat,
+  context,
+}: {
+  puzzle: StylePuzzleData;
+  attempt: { result: Result | null };
+  title: string;
+  onPractice: (() => void) | null;
+  countdown: React.ReactNode;
+  onHome: () => void;
+  toBeat: number | null;
+  context: RoundContext;
+}) {
   const line = [puzzle.targetA, ...puzzle.chain, puzzle.targetB];
   const images = usePortraits(line.map(p => p.name));
+  const sharePayload = styleSharePayload({
+    style: puzzle.style,
+    result: attempt.result!,
+    puzzle,
+    where: { kind: 'daily', number: puzzle.number },
+    origin: window.location.origin,
+  });
   return (
     <div className="min-h-dvh bg-[var(--table-deep)]">
       <StyleResult
@@ -55,6 +84,8 @@ function ResultView({ puzzle, attempt, title, onPractice, countdown, onHome }: {
         heading={title}
         actionLabel="Back to home"
         onAction={onHome}
+        toBeat={toBeat}
+        share={sharePayload && { payload: sharePayload, context }}
         extra={
           <div className="space-y-3">
             {onPractice && (
@@ -75,7 +106,7 @@ function ResultView({ puzzle, attempt, title, onPractice, countdown, onHome }: {
   );
 }
 
-function LoadedStyleRound({ puzzle: incoming, todayNumber, nextSwitchAt, progress }: DailyStyleRoundProps & { progress: DailyProgress }) {
+function LoadedStyleRound({ puzzle: incoming, todayNumber, nextSwitchAt, toBeat, progress }: DailyStyleRoundProps & { progress: DailyProgress }) {
   const router = useRouter();
   // A refresh (the countdown's, at midnight) sends an equal puzzle as a new object; keep the first.
   const [puzzle] = useState(incoming);
@@ -84,6 +115,7 @@ function LoadedStyleRound({ puzzle: incoming, todayNumber, nextSwitchAt, progres
   const [view, setView] = useState<StyleOpening>(() => openStylePuzzle(progress, style, n, todayNumber));
   const kind: AttemptKind | null = view.kind === 'result' ? null : view.kind;
   const context = useMemo<RoundContext>(() => ({ mode: 'daily', puzzle: n, scored: kind === 'scored', style, band: null }), [n, kind, style]);
+  useChallengeOpened('daily', style, toBeat);
 
   useEffect(() => {
     if (view.kind === 'result' || view.save !== null) return;
@@ -128,6 +160,8 @@ function LoadedStyleRound({ puzzle: incoming, todayNumber, nextSwitchAt, progres
         onHome={goHome}
         countdown={countdown}
         onPractice={canPractice ? () => setView(openStylePractice(progress, style, n)) : null}
+        toBeat={toBeat}
+        context={context}
       />
     );
   }
@@ -144,7 +178,7 @@ function LoadedStyleRound({ puzzle: incoming, todayNumber, nextSwitchAt, progres
       )}
     </span>
   );
-  const shared = { puzzle, label, onSave: save, onFinish: finish, onHome: goHome, endHeading: title, endActionLabel: 'Back to home', onEndAction: goHome, endExtra: countdown, analyticsContext: context };
+  const shared = { puzzle, label, onSave: save, onFinish: finish, onHome: goHome, endHeading: title, endActionLabel: 'Back to home', onEndAction: goHome, endExtra: countdown, analyticsContext: context, toBeat, share: { kind: 'daily' as const, number: n } };
 
   return style === 'easy' ? (
     <EasyRound {...shared} initial={normalizeEasyRound(view.save, puzzle.chain.length, cardIds)} />

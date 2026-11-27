@@ -171,6 +171,7 @@ export default function FreePlay() {
       endActionLabel: 'Play again',
       onEndAction: newGame,
       analyticsContext: freePlay(round.kind),
+      share: { kind: 'challenge' as const },
     };
     return round.kind === 'easy' ? <EasyRound {...shared} /> : <MediumRound {...shared} />;
   }
@@ -188,6 +189,7 @@ export default function FreePlay() {
       restartConfirm="Start a new game? Your current progress will be lost."
       endActionLabel="Play Again"
       analyticsContext={freePlay('hard', round.band)}
+      share={{ kind: 'challenge' }}
     />
   );
 }

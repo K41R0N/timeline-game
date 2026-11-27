@@ -7,8 +7,9 @@ import type { StyleBadge } from './style';
 
 /** Which kind of round an event comes from: the style, free play or a daily puzzle, scored or practice. */
 export interface RoundContext {
-  mode: 'free' | 'daily';
-  /** The daily puzzle's number; null in free play. */
+  /** A challenge is a free-play puzzle someone shared, opened from its link. */
+  mode: 'free' | 'daily' | 'challenge';
+  /** The daily puzzle's number; null in free play and challenges. */
   puzzle: number | null;
   /** Whether a daily round is the scored attempt; null in free play. */
   scored: boolean | null;
@@ -20,6 +21,15 @@ export interface RoundContext {
 
 export function freePlay(style: Difficulty, band: Difficulty | null = null): RoundContext {
   return { mode: 'free', puzzle: null, scored: null, style, band };
+}
+
+export function challengePlay(style: Difficulty): RoundContext {
+  return { mode: 'challenge', puzzle: null, scored: null, style, band: null };
+}
+
+/** Properties for `challenge_link_opened`: a daily link carrying a score, or any challenge link. */
+export function challengeOpenedProps(kind: 'daily' | 'free', style: Difficulty, toBeat: number | null) {
+  return { kind, style, has_score: toBeat !== null };
 }
 
 type Target = Pick<HistoricalFigure, 'name' | 'birthYear' | 'deathYear'>;

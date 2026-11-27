@@ -6,6 +6,7 @@ import { usePortraits } from '../hooks/usePortraits';
 import { useClearingLine, useStyleRound } from '../hooks/useStyleRound';
 import type { StyleResult as Result } from '../utils/dailyProgress';
 import type { RoundContext } from '../utils/roundEvents';
+import { styleSharePayload, type ShareWhere } from '../utils/share';
 import { formatLifespan } from '../utils/GameLogic';
 import { seededRandom, seedFor } from '../utils/random';
 import { canCheck, checkEasy, easyFinished, easyResult, handCards, newEasyRound, placeCard, returnCard, type EasyRound as EasyState } from '../utils/styleRound';
@@ -32,6 +33,10 @@ export interface EasyRoundProps {
   endExtra?: ReactNode;
   /** Free play or a daily puzzle, attached to the completion event. */
   analyticsContext: RoundContext;
+  /** The sharer's score, when the round was opened from a link that carried it. */
+  toBeat?: number | null;
+  /** Where the end screen's Share link leads; without it there is no Share button. */
+  share?: ShareWhere | null;
 }
 
 /** The same shuffled hand every time a puzzle is opened, so a reload does not reorder it. */
@@ -46,7 +51,7 @@ function dealOrder(ids: string[]): string[] {
 }
 
 /** Easy: arrange the dealt name cards, decoys included, between the two gold targets, and Check. */
-export function EasyRound({ puzzle, initial, label, onSave, onFinish, onHome, onRestart, endHeading, endActionLabel, onEndAction, endExtra, analyticsContext }: EasyRoundProps) {
+export function EasyRound({ puzzle, initial, label, onSave, onFinish, onHome, onRestart, endHeading, endActionLabel, onEndAction, endExtra, analyticsContext, toBeat = null, share = null }: EasyRoundProps) {
   const people = useMemo(() => new Map([...puzzle.chain, ...puzzle.decoys].map(p => [p.id, p])), [puzzle]);
   const answerIds = useMemo(() => puzzle.chain.map(p => p.id), [puzzle]);
   const deck = useMemo(() => dealOrder([...puzzle.chain, ...puzzle.decoys].map(p => p.id)), [puzzle]);
@@ -162,6 +167,12 @@ export function EasyRound({ puzzle, initial, label, onSave, onFinish, onHome, on
     </>
   );
 
+  const sharePayloadFor = () => {
+    if (!share) return null;
+    const payload = styleSharePayload({ style: 'easy', result: easyResult(round), puzzle, where: share, origin: window.location.origin });
+    return payload && { payload, context: analyticsContext };
+  };
+
   const overlay = showResult ? (
     <StyleResult
       style="easy"
@@ -171,6 +182,8 @@ export function EasyRound({ puzzle, initial, label, onSave, onFinish, onHome, on
       actionLabel={endActionLabel}
       onAction={onEndAction}
       extra={endExtra}
+      toBeat={toBeat}
+      share={sharePayloadFor()}
     />
   ) : null;
 
@@ -188,6 +201,7 @@ export function EasyRound({ puzzle, initial, label, onSave, onFinish, onHome, on
       dockScrolls
       table={table}
       overlay={overlay}
+      toBeat={toBeat}
     />
   );
 }

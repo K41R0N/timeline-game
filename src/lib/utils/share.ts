@@ -3,6 +3,7 @@
  * then a link that plays the same puzzle. Nobody but the two targets is named, so the text never
  * gives the answer away.
  */
+import { encodeChallenge, type ChallengeIds } from './challenge';
 import type { ChainStyle } from './chainPuzzle';
 import type { SlotOutcome } from './dailyProgress';
 import { golfName, signedDifference, type Difficulty } from './GameLogic';
@@ -79,4 +80,67 @@ type BadgeLike = { kind: 'clutch'; from: Ided; to: Ided } | { kind: 'longBridge'
 export function hardLinks(chain: Ided[], badges: BadgeLike[]): HardLink[] {
   const clutch = new Set(badges.flatMap(badge => (badge.kind === 'clutch' ? [`${badge.from.id}|${badge.to.id}`] : [])));
   return chain.slice(1).map((person, i) => (clutch.has(`${chain[i].id}|${person.id}`) ? 'clutch' : 'plain'));
+}
+
+/** Where a shared link leads: the daily puzzle itself, or a challenge link to the same puzzle. */
+export type ShareWhere = { kind: 'daily'; number: number } | { kind: 'challenge' };
+
+/** What the Share button sends, and the score it records. */
+export interface SharePayload {
+  text: string;
+  url: string;
+  score: number;
+}
+
+/**
+ * The payload for a finished round. Null when the puzzle's people cannot go in a challenge link
+ * (a round saved before targets came from Wikidata), so the end screen simply has no Share button.
+ */
+export function sharePayload(score: ShareScore, where: ShareWhere, ids: ChallengeIds, targets: [string, string], origin: string): SharePayload | null {
+  const value = scoreValue(score);
+  let url: string;
+  try {
+    url = where.kind === 'daily' ? dailyUrl(origin, where.number, score.style, value) : challengeUrl(origin, encodeChallenge(ids), value);
+  } catch {
+    return null;
+  }
+  const daily = where.kind === 'daily' ? where.number : null;
+  return { text: shareText({ score, daily, targets, url }), url, score: value };
+}
+
+type Named = { id: string; name: string };
+
+/** A finished Hard round's payload. `targets` run earlier-born first, as par chains and challenge codes do. */
+export function hardSharePayload(input: {
+  strokes: number;
+  par: number | null;
+  chain: Ided[];
+  badges: BadgeLike[];
+  wildCards: number;
+  targets: [Named, Named];
+  where: ShareWhere;
+  origin: string;
+}): SharePayload | null {
+  const { strokes, par, chain, badges, wildCards, targets, where, origin } = input;
+  const score: ShareScore = { style: 'hard', strokes, par, links: hardLinks(chain, badges), wildCards };
+  const ids: ChallengeIds = { style: 'hard', targets: [targets[0].id, targets[1].id], chain: [], decoys: [] };
+  return sharePayload(score, where, ids, [targets[0].name, targets[1].name], origin);
+}
+
+/** A finished Easy or Medium round's payload. */
+export function styleSharePayload(input: {
+  style: ChainStyle;
+  result: { score: number; squares: SlotOutcome[] };
+  puzzle: { targetA: Named; targetB: Named; chain: Named[]; decoys: Named[] };
+  where: ShareWhere;
+  origin: string;
+}): SharePayload | null {
+  const { style, result, puzzle, where, origin } = input;
+  const ids: ChallengeIds = {
+    style,
+    targets: [puzzle.targetA.id, puzzle.targetB.id],
+    chain: puzzle.chain.map(p => p.id),
+    decoys: style === 'easy' ? puzzle.decoys.map(p => p.id) : [],
+  };
+  return sharePayload({ style, score: result.score, squares: result.squares }, where, ids, [puzzle.targetA.name, puzzle.targetB.name], origin);
 }

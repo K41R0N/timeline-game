@@ -6,6 +6,7 @@ export { DailyRound } from './components/DailyRound';
 export { DailyStyleRound } from './components/DailyStyleRound';
 export { EasyRound } from './components/EasyRound';
 export { MediumRound } from './components/MediumRound';
+export { ChallengeRound } from './components/ChallengeRound';
 
 // UI components
 export { SearchBar } from './components/ui/SearchBar';

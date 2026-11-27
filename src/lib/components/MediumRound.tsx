@@ -9,6 +9,7 @@ import { WikipediaService, lookupFailureMessage } from '../services/WikipediaSer
 import { letterPattern } from '../utils/chainPuzzle';
 import type { StyleResult as Result } from '../utils/dailyProgress';
 import type { RoundContext } from '../utils/roundEvents';
+import { styleSharePayload, type ShareWhere } from '../utils/share';
 import { formatLifespan } from '../utils/GameLogic';
 import { judgeGuess, judgeLookup, type GuessVerdict } from '../utils/guessMatch';
 import { applyVerdict, mediumFinished, mediumResult, mediumScore, newMediumRound, nextOpenBlank, revealBlank, type MediumRound as MediumState } from '../utils/styleRound';
@@ -31,6 +32,10 @@ export interface MediumRoundProps {
   endExtra?: ReactNode;
   /** Free play or a daily puzzle, attached to the completion event. */
   analyticsContext: RoundContext;
+  /** The sharer's score, when the round was opened from a link that carried it. */
+  toBeat?: number | null;
+  /** Where the end screen's Share link leads; without it there is no Share button. */
+  share?: ShareWhere | null;
 }
 
 function LetterBoxes({ name }: { name: string }) {
@@ -63,7 +68,7 @@ function lineFor(verdict: GuessVerdict, guess: string): string | null {
 }
 
 /** Medium: name the hidden people between the two gold targets; each blank shows its letter count. */
-export function MediumRound({ puzzle, initial, label, onSave, onFinish, onHome, onRestart, endHeading, endActionLabel, onEndAction, endExtra, analyticsContext }: MediumRoundProps) {
+export function MediumRound({ puzzle, initial, label, onSave, onFinish, onHome, onRestart, endHeading, endActionLabel, onEndAction, endExtra, analyticsContext, toBeat = null, share = null }: MediumRoundProps) {
   const line = useMemo(() => [puzzle.targetA, ...puzzle.chain, puzzle.targetB], [puzzle]);
   const titles = useMemo(() => line.map(p => p.name), [line]);
   const images = usePortraits(titles);
@@ -185,6 +190,12 @@ export function MediumRound({ puzzle, initial, label, onSave, onFinish, onHome, 
     </>
   );
 
+  const sharePayloadFor = () => {
+    if (!share) return null;
+    const payload = styleSharePayload({ style: 'medium', result: mediumResult(round), puzzle, where: share, origin: window.location.origin });
+    return payload && { payload, context: analyticsContext };
+  };
+
   const overlay = showResult ? (
     <StyleResult
       style="medium"
@@ -194,6 +205,8 @@ export function MediumRound({ puzzle, initial, label, onSave, onFinish, onHome, 
       actionLabel={endActionLabel}
       onAction={onEndAction}
       extra={endExtra}
+      toBeat={toBeat}
+      share={sharePayloadFor()}
     />
   ) : null;
 
@@ -211,6 +224,7 @@ export function MediumRound({ puzzle, initial, label, onSave, onFinish, onHome, 
       dock={dock}
       table={table}
       overlay={overlay}
+      toBeat={toBeat}
     />
   );
 }

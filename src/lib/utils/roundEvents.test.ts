@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import rosterFile from '../data/roster.json';
 import { RosterFile, fromRosterRow } from '../data/roster';
 import type { HistoricalFigure } from '../types/HistoricalFigure';
-import { chainRoundCompletedProps, chainRoundStartedProps, freePlay, roundCompletedProps, roundStartedProps } from './roundEvents';
+import { chainRoundCompletedProps, chainRoundStartedProps, challengeOpenedProps, challengePlay, freePlay, roundCompletedProps, roundStartedProps } from './roundEvents';
 
 const roster = (rosterFile as unknown as RosterFile).people.map(fromRosterRow);
 const figure = (name: string): HistoricalFigure => {
@@ -104,5 +104,16 @@ describe('daily round context', () => {
     expect(scored).toMatchObject({ mode: 'daily', puzzle: 12, scored: true, style: 'hard', band: 'easy', par: 3 });
     const practice = roundCompletedProps({ strokes: 5, par: 4, hintsUsed: 0, badgeKinds: [], startedAt: 0, now: 0, context: { mode: 'daily', puzzle: 9, scored: false, style: 'hard', band: 'hard' } });
     expect(practice).toMatchObject({ mode: 'daily', puzzle: 9, scored: false, result: 1 });
+  });
+});
+
+describe('challenge events', () => {
+  it('marks challenge rounds apart from free play', () => {
+    expect(challengePlay('medium')).toEqual({ mode: 'challenge', puzzle: null, scored: null, style: 'medium', band: null });
+  });
+
+  it('records whether a challenge link carried a score', () => {
+    expect(challengeOpenedProps('daily', 'easy', 2)).toEqual({ kind: 'daily', style: 'easy', has_score: true });
+    expect(challengeOpenedProps('free', 'hard', null)).toEqual({ kind: 'free', style: 'hard', has_score: false });
   });
 });
