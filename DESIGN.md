@@ -51,6 +51,10 @@ Every screen says one thing at a time; the table carries the detail.
 - **End screen:** the result word in display type, the large score plates, your chain as a row of small cards with the shared years between each pair, Long bridge and Clutch as gold marks, par's chain behind a toggle when it differs, and one gold action.
 - **Easy and Medium end screen:** Perfect (one Check, or no misses, with a gold ring) or Solved, the count on one large plate, one square per slot (card stock: right first time; chalk: after a miss; dashed: revealed), the chain as small cards, and one gold action.
 - **Archive:** one card-stock row per date: number and weekday, then Easy, Medium and Hard, each with your result or what opening it would do, each linking to its puzzle.
+- **Share and the score to beat:** every end screen carries Share as a gold-outlined button above the gold action; it reads Copied for two seconds after a copy. A round opened from a link with a score shows Beat n on a dashed chalk plate beside the score plates, and its end screen adds one line in display type: You n · Them n · You won (gold when you won).
+- **Round header:** the style word first, then the round's label (number and day, Free play or Challenge), then a "?" in a chalk ring that opens How to play with this style first. How to play also opens by itself on a browser's first visit.
+- **Preview card:** the image a pasted link unfurls to (`/og`, 1200×630): the puzzle label in chalk, the two targets as gold-ringed card-stock cards with their years, "to" between them, and Beat n on a dashed chalk plate when the link carries a score.
+- **Readability floor:** text is never smaller than 12 px on a phone or 14 px at desktop width, and all text meets WCAG AA contrast; `npm run eval` checks both. Portrait initials use dark ink on the modern era's green.
 
 ## Motion
 
@@ -60,4 +64,4 @@ Every screen says one thing at a time; the table carries the detail.
 
 ## Not yet in this world
 
-The share card (not built yet).
+A webcam-safe stream layout.

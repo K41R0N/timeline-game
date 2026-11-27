@@ -1,5 +1,10 @@
 # Deployment Guide - History Links
 
+## Where it runs
+
+- **Production:** Vercel project `timeline-game`, built from `main` on every push: https://timeline-game-ashy.vercel.app (public).
+- **Previews:** every pushed branch and pull request gets its own deployment. These sit behind Vercel login (Standard Protection), so open them signed in to the Vercel team; link crawlers cannot see them.
+
 ## Vercel Deployment (Recommended)
 
 This is a standard Next.js project. Vercel will auto-detect all settings.
@@ -13,7 +18,7 @@ This is a standard Next.js project. Vercel will auto-detect all settings.
    - Output Directory: `.next`
    - Install Command: `npm install`
 
-3. **Environment Variables**: none are required; the game uses the public Wikipedia and Wikidata APIs. Analytics is optional (see below).
+3. **Environment Variables**: none are required; the game uses the public Wikipedia and Wikidata APIs. Analytics is optional (see below). `NEXT_PUBLIC_SITE_URL` (for example `https://historylinks.example`) pins the absolute address preview images use; without it, Next.js uses Vercel's deployment URL.
 
 ### Option 2: Using Vercel CLI
 
@@ -79,12 +84,14 @@ Players stay anonymous: no person profiles, no autocapture, no session recording
 | `hint_taken` | A Hard wild card is shown | `costs_stroke` |
 | `game_completed` | The chain connects (Hard) or every slot is filled (Easy, Medium) | Hard: `strokes`, `par`, `result` (strokes minus par), `hints`, `clutch_badges`, `long_bridge_badges`, `duration_seconds`. Easy: `checks`, `people`, `duration_seconds`. Medium: `misses` (wrong guesses), `reveals`, `people`, `duration_seconds` |
 | `game_abandoned` | New Game in Hard free play before the chain connects (leaving a daily only pauses it) | Same as Hard's `game_completed`, with no badges |
+| `share_clicked` | Share on an end screen sent the result | `channel` (`native` share sheet, `copy` to clipboard, or `manual` when the text was shown to copy by hand), `score` (Checks, misses or strokes) |
+| `challenge_link_opened` | A challenge link opens, or a daily link that carries a score (`?vs=`) | `kind` (`daily` or `free`), `style`, `has_score` |
 
 Every round event also carries:
 
 - `style`: `easy`, `medium` or `hard`, how the round is played.
 - `band`: for Hard, how far apart the pair is (`easy`, `medium` or `hard`, the band that chose it); null for Easy and Medium.
-- `mode`: `free` or `daily`.
+- `mode`: `free`, `daily`, or `challenge` (a shared free-play puzzle opened from its link).
 - `puzzle`: the daily puzzle's number, or null in free play.
 - `scored`: true for a daily's scored attempt, false for practice, null in free play.
 
@@ -101,7 +108,12 @@ PostHog drops events from automated browsers, so headless test runs do not show 
 - **Daily completions per puzzle:** `game_completed` where `mode` = `daily` and `scored` = true, broken down by `puzzle` and `style`.
 - **Arrivals through daily links:** `$pageview` where the URL path starts with `/daily/`, broken down by path; combine with `referrer_code` for streamer links.
 
-Reveal/share rate and viewer-to-player conversion need the share card and challenge links (#59).
+- **Reveal/share rate:** `share_clicked` per 100 `game_completed`, broken down by `style` and `mode`.
+- **Viewer-to-player conversion:** `challenge_link_opened` followed by `game_completed` with `mode` = `challenge` (or a daily with `has_score`), as a funnel; break down by `referrer_code` for streamer links.
+
+### Preview cards
+
+Daily and challenge pages set Open Graph and X tags pointing at `/og`, which draws the card. Discord and X fetch it from the public URL, so check cards on production: preview deployments sit behind Vercel login and crawlers get the login page. The image route itself can be checked anywhere (`/og?n=<number>&s=easy`, `/og?c=<code>&vs=3`).
 
 ---
 

@@ -9,6 +9,7 @@ Start with these documents:
 - `docs/research/2026-11-06-difficulty-balancing.md`: how difficulty is set (par and options per step, not years), with the bands and the analysis script.
 - `docs/plans/2026-11-07-1521-feat-daily-shared-puzzle-plan.md`: the daily puzzle (one shared puzzle per UTC day, weekday difficulty, scored attempt and practice).
 - `docs/plans/2026-11-09-0000-feat-three-play-styles-plan.md`: three ways to play (Easy arranges cards, Medium fills blanks, Hard types against par), each with its own daily puzzle.
+- `docs/plans/2026-11-27-2121-feat-share-challenge-evals-plan.md`: sharing results, challenge links, preview cards, and the gameplay and UX evals. `docs/evals/` holds the dated scorecards.
 
 ## Project overview
 
@@ -38,6 +39,8 @@ src/
 │   ├── daily/[n]/page.tsx # One daily puzzle, Hard (server gate: only puzzles whose UTC date has arrived)
 │   ├── daily/[n]/easy/, daily/[n]/medium/ # The same number's Easy and Medium puzzles (StylePage.tsx, NotOut.tsx beside them)
 │   ├── archive/page.tsx  # Published daily puzzles, newest first
+│   ├── c/[code]/page.tsx # A challenge link: a shared free-play puzzle rebuilt from the roster (score to beat in ?vs=)
+│   ├── og/route.tsx      # The 1200×630 preview image for daily and challenge links (next/og, Big Shoulders from assets/fonts)
 │   ├── layout.tsx
 │   └── globals.css       # Design tokens (CSS variables) + component classes
 └── lib/                  # Imported as '@/lib' (barrel: src/lib/index.ts)
@@ -47,8 +50,9 @@ src/
     │   ├── MediumRound.tsx # One Medium round: letter-count blanks, guesses, the wild card reveal, result
     │   ├── DailyRound.tsx # A Hard daily puzzle: scored attempt, resumed attempt, result, or practice
     │   ├── DailyStyleRound.tsx # The same for an Easy or Medium daily puzzle
+    │   ├── ChallengeRound.tsx # A challenge link's round, any style; saves nothing
     │   ├── Board.tsx     # The table: one card per person at its birth year, life-length spine, gap bay, landing flip, winning thread
-    │   └── ui/           # DailyHome (the menu), DifficultyChoice, HowToPlay, ScorePlates, Portrait, SearchBar, SearchInput, DetailPanel, PlacementReveal, HintButton (wild card), WinModal (end screen vs par), ChainTable (Easy and Medium table and cards), StyleResult (their end screen), ArchiveList, dailyStatus, Countdown, BandBadge
+    │   └── ui/           # DailyHome (the menu), DifficultyChoice, HowToPlay, ScorePlates, Portrait, SearchBar, SearchInput, DetailPanel, PlacementReveal, HintButton (wild card), WinModal (end screen vs par), ChainTable (Easy and Medium table and cards), StyleResult (their end screen), ShareButton, Versus (score to beat, you vs them), ArchiveList, dailyStatus, Countdown, BandBadge; HowToPlay also holds the round's "?" (RoundRules)
     ├── server/daily.ts   # The only reader of the three daily schedule files; imports 'server-only'
     ├── services/
     │   ├── wikimediaClient.ts        # The only app module that fetches Wikimedia: throttle, retry, cache
@@ -81,16 +85,24 @@ src/
     │   ├── overlap.ts        # sharedYears, revealPlacement, clutch / long-life thresholds
     │   ├── style.ts          # finalChain: shortest chain with the most style, plus its badges
     │   ├── roundEvents.ts    # Analytics event properties for round start, completion and abandonment (+ style, band, mode, puzzle, scored)
+    │   ├── share.ts          # Spoiler-free share text and links per style (daily URL or challenge URL, ?vs= score)
+    │   ├── challenge.ts      # Challenge codes (style + base-36 Wikidata ids), rebuilding a puzzle from the roster, ?vs= parsing
+    │   ├── previewCard.ts    # What a link's preview card and page metadata say (daily cards pass the date gate)
     │   ├── daily.ts          # UTC calendar rules: puzzle numbers, weekday bands, next switch
     │   ├── dailyProgress.ts  # Per-browser daily records per style: scored attempts, practice slots, what opening a puzzle shows
     │   └── GameLogic.ts      # formatYear, formatLifespan, countStrokes, hintPolicy, describeResult
     ├── hooks/useGameState.ts # Free-play Hard save in localStorage (timeline-game-state-v2), written on every change
     ├── hooks/usePortraits.ts # A puzzle's portraits from one batched Wikipedia request
     ├── hooks/useDailyProgress.ts # Daily records in localStorage (history-links-daily-v1)
+    ├── hooks/useTargets.ts   # A Hard round's targets: roster years, Wikipedia portraits, plain after 4 s
+    ├── hooks/useRulesSeen.ts # How to play on a first visit (history-links-rules-seen-v1)
+    ├── evals/            # gameplay.ts (puzzle-quality metrics, gated in npm test) and metrics.ts
     ├── constants/zIndex.ts   # Token list (not referenced; components use literal z-[..] classes)
     └── types/HistoricalFigure.ts
+evals/                    # The UX eval (Playwright players, Wikimedia stub from the roster), run.mjs, baseline.json
 docs/
 ├── audits/               # Dated snapshots of the as-built game
+├── evals/                # Dated scorecards written by npm run eval
 └── research/             # Inputs to strategy (streamer research)
 ```
 
@@ -104,6 +116,8 @@ npm run dev        # http://localhost:3000
 npm run build      # must pass before committing
 npm test           # Vitest, offline (replays __fixtures__, checks the committed roster)
 npm run lint       # ESLint CLI (Next 16 removed `next lint`); warnings only, tracked in #44
+npm run eval       # Both evals: build, serve, play every style at phone and 720p; scorecard in docs/evals/, compared with evals/baseline.json
+npm run eval:gameplay   # Puzzle quality only (no browser); npm test runs its gates too
 npx tsc --noEmit
 
 # Re-record Wikimedia fixtures after changing request URLs (slow; Wikimedia rate-limits):
@@ -137,6 +151,10 @@ Steps 2–6 happen inside `GameRound`, which both modes render.
 2. `DailyRound` (Hard) and `DailyStyleRound` (Easy, Medium) read this browser's records (`useDailyProgress`) and decide once what to show (`openPuzzle`, `openStylePuzzle`): a finished attempt's result, a resumed or new scored attempt, or practice on a past puzzle.
 3. Hard: the targets keep the puzzle's years; two `lookupPerson` calls add descriptions and images (a failure leaves them blank). Par and the par chain come from the puzzle's snapshot; hints still come from the roster. Easy and Medium: every person comes from the snapshot; portraits come from one batched request (`usePortraits`), with initials when it fails.
 4. Each round saves every change to the attempt (or that style's practice slot); a finish records the result. Hard records keep their original place in the store, so records from before Easy and Medium read as Hard. Free play and daily progress use separate storage keys.
+
+**Sharing and challenges**: every end screen has Share (share sheet on touch devices, clipboard on desktop, the text on screen if both fail). A daily shares its own URL; free play and challenge rounds share `/c/<code>`, which names the puzzle's people by Wikidata id. Both carry the sharer's score as `?vs=`. A round opened with a score shows "Beat n" and, at the end, both scores. Challenge rounds save nothing. `generateMetadata` on daily and challenge pages points pasted links at `/og`.
+
+**Evals and the loop** (`npm run eval`): the gameplay eval (`src/lib/evals/gameplay.ts`) scores every schedule and seeded free-play deals; the UX eval (`evals/ux.eval.ts`) plays every style as today's daily and as a challenge on an iPhone 13 and at 1280×720, audits each screen (overflow, tap targets, text size, WCAG contrast, rule and primary action in view, cut-off text) and checks share text, challenge fidelity and preview images. Wikimedia is answered from the roster, so it runs offline. To improve the game: run it, fix the worst failing metric, run it again, and record improvements with `npm run eval -- --update-baseline` (it never records a regression). `EVAL_ONLY=<scenario>` narrows the UX eval while working on one failure. Only the gameplay gates run in CI.
 
 **Medium guesses** (`guessMatch.ts`): the answer's full name or surname fills the blank at once (names with a bracket, an "of"/"the" part or a regnal numeral have no surname shortcut); any other name is matched in the roster, then looked up on Wikipedia and compared by Wikidata id. A roster or Wikipedia person who is not the answer is a miss; a name that is no dated person, or a lookup that could not reach Wikipedia, costs nothing.
 
