@@ -54,7 +54,7 @@ export function ChainHand({ label, people, badges = [] }: { label: string; peopl
               <span className="flex w-11 flex-col items-center" aria-label={`shared ${shared ?? 0} years`}>
                 <span className="type-display text-sm font-extrabold text-[var(--chalk-text)]">{shared === 0 ? '<1' : shared}y</span>
                 <span aria-hidden className={`h-0.5 w-full ${clutch(people[i - 1], person) ? 'bg-[var(--foil)]' : 'bg-[var(--table-line)]'}`} />
-                {clutch(people[i - 1], person) && <span className="type-display mt-0.5 text-[10px] font-extrabold uppercase text-[var(--foil)]">Clutch</span>}
+                {clutch(people[i - 1], person) && <span className="type-display mt-0.5 text-xs font-extrabold uppercase text-[var(--foil)] lg:text-sm">Clutch</span>}
               </span>
             )}
             <span
@@ -63,7 +63,7 @@ export function ChainHand({ label, people, badges = [] }: { label: string; peopl
               }`}
             >
               <Portrait figure={person} size="md" />
-              <span className="type-display line-clamp-2 text-[13px] font-extrabold uppercase leading-[0.95]">{person.name}</span>
+              <span className="type-display line-clamp-2 text-[13px] font-extrabold uppercase leading-[0.95] lg:text-sm">{person.name}</span>
             </span>
           </li>
         );

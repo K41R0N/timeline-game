@@ -9,6 +9,7 @@ import { HintButton } from './ui/HintButton';
 import { DetailPanel } from './ui/DetailPanel';
 import { ScorePlates, type ScoreTone } from './ui/ScorePlates';
 import { BeatPlate } from './ui/Versus';
+import { RoundRules } from './ui/HowToPlay';
 import { STYLE_TEXT } from './ui/styles';
 import { HistoricalFigure } from '../types/HistoricalFigure';
 import { WikipediaService, lookupFailureMessage } from '../services/WikipediaService';
@@ -339,10 +340,12 @@ export function GameRound({
               </svg>
               <span className="hidden lg:inline">Home</span>
             </button>
-            <div className="type-display min-w-0 truncate text-[15px] font-bold uppercase tracking-[0.06em] text-[var(--table-ink)]">
-              {roundLabel && <>{roundLabel} · </>}
+            {/* The style comes first, so a narrow header cuts the label rather than the style. */}
+            <div className="type-display min-w-0 truncate text-[15px] font-bold uppercase tracking-[0.06em] text-[var(--table-ink)] lg:whitespace-normal">
               <span className={STYLE_TEXT[difficulty]}>{difficulty}</span>
+              {roundLabel && <> · {roundLabel}</>}
             </div>
+            <RoundRules style={difficulty} />
             {onRestart && (
               <button
                 type="button"

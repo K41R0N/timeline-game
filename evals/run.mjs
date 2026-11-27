@@ -147,6 +147,7 @@ const lines = [
   ...detail('Controls under 24×24 px', unique(audits.flatMap(a => a.small.map(s => `${a.viewport}, ${a.screen}: ${s}`)))),
   ...detail('Text under the size floor', unique(audits.filter(a => a.minText < (a.viewport === 'phone' ? 12 : 14)).map(a => `${a.viewport}, ${a.screen}: ${a.minText}px at ${a.minTextAt}`))),
   ...detail('Text below WCAG AA contrast', unique(audits.flatMap(a => a.contrast.map(c => `${a.viewport}, ${a.screen}: ${c}`)))),
+  ...detail('Text cut off', unique(audits.flatMap(a => (a.truncated ?? []).map(t => `${a.viewport}, ${a.screen}: ${t}`)))),
   ...detail('Console errors', unique(runs.flatMap(r => r.errors.map(e => `${r.viewport}, ${r.name}: ${e.slice(0, 160)}`)))),
 ];
 mkdirSync('docs/evals', { recursive: true });

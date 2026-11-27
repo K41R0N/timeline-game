@@ -24,7 +24,7 @@ interface ChallengeRoundProps {
 function FreePlayLink({ style }: { style: Challenge['style'] }) {
   return (
     <p className="text-center text-sm text-[var(--table-muted)]">
-      <Link href={`/play?d=${style}`} className="underline hover:text-[var(--chalk-text)]">
+      <Link href={`/play?d=${style}`} className="inline-flex h-11 items-center underline hover:text-[var(--chalk-text)]">
         Play a new {STYLE_NAME[style]} puzzle
       </Link>
     </p>

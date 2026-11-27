@@ -8,6 +8,7 @@ import { eraOf } from '../../utils/board';
 import { ERA_COLOR, Portrait } from './Portrait';
 import { STYLE_TEXT } from './styles';
 import { BeatPlate } from './Versus';
+import { RoundRules } from './HowToPlay';
 
 /** One number on card stock: Checks in Easy, misses in Medium. */
 export function CountPlate({ label, value, large = false, className = '' }: { label: string; value: number; large?: boolean; className?: string }) {
@@ -17,7 +18,7 @@ export function CountPlate({ label, value, large = false, className = '' }: { la
         large ? 'min-w-[5.5rem] px-4 py-2' : 'min-w-[3.25rem] px-2.5 py-1'
       } ${className}`}
     >
-      <dt className={`font-bold uppercase tracking-[0.1em] ${large ? 'text-[11px]' : 'text-[9px]'}`}>{label}</dt>
+      <dt className={`font-bold uppercase ${large ? 'text-sm tracking-[0.1em]' : 'text-xs tracking-[0.02em]'}`}>{label}</dt>
       <dd className={`type-display font-black leading-none ${large ? 'text-[44px]' : 'text-[26px]'}`}>{value}</dd>
     </dl>
   );
@@ -144,9 +145,11 @@ export function StyleShell({ label, style, plate, targetA, targetB, rule, onHome
               </svg>
               <span className="hidden lg:inline">Home</span>
             </button>
-            <div className="type-display min-w-0 truncate text-[15px] font-bold uppercase tracking-[0.06em]">
-              {label} · <span className={STYLE_TEXT[style]}>{style}</span>
+            {/* The style comes first, so a narrow header cuts the label rather than the style. */}
+            <div className="type-display min-w-0 truncate text-[15px] font-bold uppercase tracking-[0.06em] lg:whitespace-normal">
+              <span className={STYLE_TEXT[style]}>{style}</span> · {label}
             </div>
+            <RoundRules style={style} />
             {onRestart && (
               <button
                 type="button"

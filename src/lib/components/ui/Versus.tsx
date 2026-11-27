@@ -9,7 +9,7 @@ export function BeatPlate({ value, large = false, className = '' }: { value: num
         large ? 'min-w-[5.5rem] px-4 py-1.5' : 'min-w-[3.25rem] px-2 py-0.5'
       } ${className}`}
     >
-      <dt className={`font-bold uppercase tracking-[0.1em] ${large ? 'text-xs' : 'text-[10px]'}`}>Beat</dt>
+      <dt className={`font-bold uppercase ${large ? 'text-sm tracking-[0.1em]' : 'text-xs tracking-[0.02em]'}`}>Beat</dt>
       <dd className={`type-display font-black leading-none ${large ? 'text-[40px]' : 'text-[24px]'}`}>{value}</dd>
     </dl>
   );

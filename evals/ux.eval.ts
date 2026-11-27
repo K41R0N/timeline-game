@@ -77,6 +77,8 @@ interface Audit {
   contrast: string[];
   ruleVisible: boolean | null;
   primaryVisible: boolean | null;
+  /** Text cut off with an ellipsis, such as a header label squeezed by the plates beside it. */
+  truncated: string[];
 }
 
 /** Runs in the page: everything the eval measures about the screen as it stands. */
@@ -155,6 +157,9 @@ function auditScreen({ rule, primary }: { rule: string | null; primary: { css: s
     const r = el.getBoundingClientRect();
     return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
   };
+  const truncated = texts
+    .filter(el => getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1)
+    .map(el => `${describe(el)} shows ${Math.round((el.clientWidth / el.scrollWidth) * 100)}%`);
   const ruleEl = rule ? [...document.querySelectorAll('p')].find(p => (p.textContent ?? '').trim() === rule) ?? null : null;
   return {
     overflow,
@@ -165,6 +170,7 @@ function auditScreen({ rule, primary }: { rule: string | null; primary: { css: s
     minTextAt,
     contrast,
     ruleVisible: rule ? inView(ruleEl) : null,
+    truncated,
     primaryVisible: primary ? inView([...document.querySelectorAll(primary.css)].find(el => !primary.text || (el.textContent ?? '').trim() === primary.text) ?? null) : null,
   };
 }
@@ -465,6 +471,7 @@ function metricsFrom(runs: Run[], previews: boolean[]): Metric[] {
       { id: `ux.${viewport}.min_text_px`, label: `${label}: smallest visible text (px)`, value: Math.min(...audits.map(a => a.minText)), gate: { op: '>=', target: MIN_TEXT[viewport] } },
       { id: `ux.${viewport}.contrast_failures`, label: `${label}: text below WCAG AA contrast`, value: audits.reduce((sum, a) => sum + a.contrast.length, 0), gate: { op: '==', target: 0 } },
       { id: `ux.${viewport}.rule_visible`, label: `${label}: rounds showing their rule on the first screen`, value: share(starts.filter(a => a.ruleVisible).length, starts.length), gate: { op: '==', target: 1 } },
+      { id: `ux.${viewport}.truncated_text`, label: `${label}: text cut off with an ellipsis`, value: audits.reduce((sum, a) => sum + a.truncated.length, 0), better: 'lower' },
       { id: `ux.${viewport}.primary_visible`, label: `${label}: rounds with the primary action in view at the start`, value: share(starts.filter(a => a.primaryVisible).length, starts.length), gate: { op: '==', target: 1 } }
     );
   }
@@ -489,6 +496,7 @@ describe('UX eval', () => {
       for (const viewport of ['phone', 'stream'] as ViewportName[]) {
         if (!only) {
           runs.push(await auditOnly(browser, viewport, 'Menu', '/', null, null));
+          runs.push(await auditOnly(browser, viewport, 'Past puzzles', '/archive', null, null));
           for (const style of ['easy', 'medium', 'hard'] as Difficulty[]) {
             runs.push(await auditOnly(browser, viewport, `${style} free play: start`, `/play?d=${style}`, RULE[style], PRIMARY[style]));
           }
