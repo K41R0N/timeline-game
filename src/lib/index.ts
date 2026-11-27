@@ -45,6 +45,8 @@ export * from './utils/chainPuzzle';
 export * from './utils/roundEvents';
 export * from './utils/daily';
 export * from './utils/dailyProgress';
+export * from './utils/share';
+export * from './utils/challenge';
 
 // Data
 export { loadRoster } from './data/roster';
