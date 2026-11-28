@@ -6,6 +6,7 @@ export { DailyRound } from './components/DailyRound';
 export { DailyStyleRound } from './components/DailyStyleRound';
 export { EasyRound } from './components/EasyRound';
 export { MediumRound } from './components/MediumRound';
+export { ChallengeRound } from './components/ChallengeRound';
 
 // UI components
 export { SearchBar } from './components/ui/SearchBar';
@@ -45,6 +46,9 @@ export * from './utils/chainPuzzle';
 export * from './utils/roundEvents';
 export * from './utils/daily';
 export * from './utils/dailyProgress';
+export * from './utils/share';
+export * from './utils/challenge';
+export * from './utils/previewCard';
 
 // Data
 export { loadRoster } from './data/roster';

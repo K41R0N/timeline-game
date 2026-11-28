@@ -117,7 +117,7 @@ export function DailyHome({ today, nextSwitchAt }: DailyHomeProps) {
           >
             Past puzzles
           </Link>
-          <span aria-hidden className="text-[var(--table-line)]">|</span>
+          <span aria-hidden className="h-5 w-px bg-[var(--table-line)]" />
           <HowToPlay />
         </nav>
       </div>

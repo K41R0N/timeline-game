@@ -26,13 +26,15 @@ GitHub issues are the source of truth. This file mirrors the tracking issue [#37
 
 ## Next milestone (P1): launch and sharing
 
-The game can be played well; it cannot yet spread or be measured. In order:
+The game can be played well and, once the open pull request merges, shared. It cannot yet be measured. In order:
 
-1. [#47](https://github.com/K41R0N/timeline-game/issues/47) Confirm production deploy target and PR preview deploys
-2. [#43](https://github.com/K41R0N/timeline-game/issues/43) Turn PostHog on (events are instrumented; the project key is not set) and build the insights in `DEPLOYMENT.md`
-3. [#59](https://github.com/K41R0N/timeline-game/issues/59) Share card and challenge links, for all three styles (per-slot squares for Easy and Medium, strokes against par for Hard)
-4. [#66](https://github.com/K41R0N/timeline-game/issues/66) Remaining: stream mode (larger type, webcam-safe area) and a check on physical phones
-5. [#65](https://github.com/K41R0N/timeline-game/issues/65) Remaining: How to play on first visit and from a "?" inside a round
+1. [#47](https://github.com/K41R0N/timeline-game/issues/47) Deploys: `main` deploys to production on Vercel (`timeline-game-ashy.vercel.app`, public) and every pushed branch gets a preview behind Vercel login (`DEPLOYMENT.md`). Remaining: point the repository's homepage link at the production URL, and a custom domain if wanted.
+2. [#43](https://github.com/K41R0N/timeline-game/issues/43) Turn PostHog on: create the project, set `NEXT_PUBLIC_POSTHOG_KEY` in Vercel, then build the insights in `DEPLOYMENT.md`, now including share rate and challenge conversion.
+3. [#59](https://github.com/K41R0N/timeline-game/issues/59) Share results and challenge links in all three styles, with preview cards: built on branch `ccr-eb562100-0cl3wr` (plan `docs/plans/2026-11-27-2121-feat-share-challenge-evals-plan.md`), waiting to merge.
+4. [#65](https://github.com/K41R0N/timeline-game/issues/65) How to play on a first visit and from a "?" in every round: built on the same branch.
+5. [#66](https://github.com/K41R0N/timeline-game/issues/66) Stream and phone readability: `npm run eval` now holds every round to WCAG AA contrast, 24 px targets and no overflow on an iPhone 13 and at 1280×720, with a text floor of 12 px on the phone and 14 px at 1280×720. Remaining: a webcam-safe area for stream layouts, and a check on physical phones (Safari, the on-screen keyboard over the dock).
+
+Quality is now measured by `npm run eval` (gameplay and UX evals, scorecards in `docs/evals/`, baseline in `evals/baseline.json`). New work should keep it green and record improvements in the baseline.
 
 ## Later (P2)
 

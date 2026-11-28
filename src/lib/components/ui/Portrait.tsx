@@ -13,6 +13,15 @@ export const ERA_COLOR: Record<Era, string> = {
   modern: 'var(--era-modern)',
 };
 
+/** Initials ink per era: white reads on every era colour but the modern green, where dark ink keeps WCAG AA contrast. */
+const ERA_INK: Record<Era, string> = {
+  ancient: '#ffffff',
+  medieval: '#ffffff',
+  renaissance: '#ffffff',
+  enlightenment: '#ffffff',
+  modern: 'var(--card-ink)',
+};
+
 const SIZES = {
   sm: 'h-8 w-8 text-sm',
   md: 'h-10 w-10 text-lg',
@@ -49,8 +58,8 @@ export function Portrait({ figure, size = 'md' }: { figure: PortraitPerson; size
   return (
     <span
       aria-hidden
-      className={`type-display grid ${SIZES[size]} shrink-0 place-items-center rounded-md font-extrabold text-white`}
-      style={{ background: ERA_COLOR[eraOf(figure.birthYear)] }}
+      className={`type-display grid ${SIZES[size]} shrink-0 place-items-center rounded-md font-extrabold`}
+      style={{ background: ERA_COLOR[eraOf(figure.birthYear)], color: ERA_INK[eraOf(figure.birthYear)] }}
     >
       {initials(figure.name) || '?'}
     </span>

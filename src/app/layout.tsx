@@ -8,6 +8,8 @@ const display = Big_Shoulders({ subsets: ["latin"], axes: ["opsz"], variable: "-
 const body = Onest({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
+  // Absolute links for preview images. On Vercel, Next.js fills this from the deployment's URL when unset.
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
   title: "History Links - Timeline Connection Game",
   description: "Connect historical figures through their contemporaries to bridge gaps across time",
 };

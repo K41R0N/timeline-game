@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval": "node evals/run.mjs",
+    "eval:gameplay": "node evals/run.mjs --gameplay",
+    "eval:ux": "node evals/run.mjs --ux"
   },
   "dependencies": {
     "@types/lodash": "^4.17.15",

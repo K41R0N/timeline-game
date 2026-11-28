@@ -213,7 +213,7 @@ export function Board({ figures, targetA, targetB, finalChainIds, highlightId, s
         <div className="relative" style={{ height: table.height }}>
           {table.ticks.map(tick => (
             <div key={tick.year} aria-hidden className="absolute inset-x-0" style={{ top: tick.top }}>
-              <span className="type-display absolute left-2 -translate-y-1/2 text-[13px] font-bold text-[var(--table-muted)]">
+              <span className="type-display absolute left-2 -translate-y-1/2 text-[13px] font-bold text-[var(--table-muted)] lg:text-sm">
                 {axisLabel(tick.year, axisHasBce)}
               </span>
               <span className="absolute right-0 border-t border-dotted border-[var(--table-line)]" style={{ left: RAIL }} />

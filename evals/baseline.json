@@ -1,0 +1,76 @@
+{
+  "updated": "2026-11-27",
+  "commit": "ecb555a",
+  "metrics": {
+    "hard.target_fame_median": {
+      "value": 177,
+      "better": "higher",
+      "tolerance": 8.85
+    },
+    "hard.early_share": {
+      "value": 0.676,
+      "better": "higher",
+      "tolerance": 0.02
+    },
+    "easy.max_any_repeats_30_days": {
+      "value": 5,
+      "better": "lower",
+      "tolerance": 0.25
+    },
+    "easy.target_fame_median": {
+      "value": 182,
+      "better": "higher",
+      "tolerance": 9.1
+    },
+    "easy.chain_fame_median": {
+      "value": 169,
+      "better": "higher",
+      "tolerance": 8.45
+    },
+    "easy.early_share": {
+      "value": 0.175,
+      "better": "higher",
+      "tolerance": 0.02
+    },
+    "medium.max_any_repeats_30_days": {
+      "value": 3,
+      "better": "lower",
+      "tolerance": 0.15
+    },
+    "medium.target_fame_median": {
+      "value": 179,
+      "better": "higher",
+      "tolerance": 8.95
+    },
+    "medium.chain_fame_median": {
+      "value": 105,
+      "better": "higher",
+      "tolerance": 5.25
+    },
+    "medium.early_share": {
+      "value": 0.286,
+      "better": "higher",
+      "tolerance": 0.02
+    },
+    "ux.phone.targets_44_share": {
+      "value": 0.864,
+      "better": "higher",
+      "tolerance": 0.02
+    },
+    "ux.phone.truncated_text": {
+      "value": 3,
+      "better": "lower",
+      "tolerance": 0.15
+    },
+    "ux.stream.targets_44_share": {
+      "value": 0.938,
+      "better": "higher",
+      "tolerance": 0.02
+    },
+    "ux.stream.truncated_text": {
+      "value": 0,
+      "better": "lower",
+      "tolerance": 0
+    }
+  }
+}

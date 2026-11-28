@@ -6,8 +6,12 @@ import { describeResult, golfName, signedDifference } from '../../utils/GameLogi
 import { sharedYears } from '../../utils/overlap';
 import type { StyleBadge } from '../../utils/style';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import type { RoundContext } from '../../utils/roundEvents';
+import type { SharePayload } from '../../utils/share';
 import { Portrait } from './Portrait';
 import { ScorePlates } from './ScorePlates';
+import { ShareButton } from './ShareButton';
+import { VersusLine } from './Versus';
 
 type ChainPerson = Pick<HistoricalFigure, 'id' | 'name' | 'birthYear' | 'deathYear' | 'birthApproximate' | 'deathApproximate' | 'isLiving'> & {
   imageUrl?: string;
@@ -30,6 +34,10 @@ interface WinModalProps {
   heading?: string;
   /** Shown above the button, such as the countdown to the next daily puzzle. */
   extra?: ReactNode;
+  /** The sharer's strokes when this round came from a link that carried them. */
+  toBeat?: number | null;
+  /** What Share sends; without it the end screen has no Share button. */
+  share?: { payload: SharePayload; context: RoundContext } | null;
 }
 
 /** A chain as a row of small cards, with the years each neighbouring pair shared between them. */
@@ -46,7 +54,7 @@ export function ChainHand({ label, people, badges = [] }: { label: string; peopl
               <span className="flex w-11 flex-col items-center" aria-label={`shared ${shared ?? 0} years`}>
                 <span className="type-display text-sm font-extrabold text-[var(--chalk-text)]">{shared === 0 ? '<1' : shared}y</span>
                 <span aria-hidden className={`h-0.5 w-full ${clutch(people[i - 1], person) ? 'bg-[var(--foil)]' : 'bg-[var(--table-line)]'}`} />
-                {clutch(people[i - 1], person) && <span className="type-display mt-0.5 text-[10px] font-extrabold uppercase text-[var(--foil)]">Clutch</span>}
+                {clutch(people[i - 1], person) && <span className="type-display mt-0.5 text-xs font-extrabold uppercase text-[var(--foil)] lg:text-sm">Clutch</span>}
               </span>
             )}
             <span
@@ -55,7 +63,7 @@ export function ChainHand({ label, people, badges = [] }: { label: string; peopl
               }`}
             >
               <Portrait figure={person} size="md" />
-              <span className="type-display line-clamp-2 text-[13px] font-extrabold uppercase leading-[0.95]">{person.name}</span>
+              <span className="type-display line-clamp-2 text-[13px] font-extrabold uppercase leading-[0.95] lg:text-sm">{person.name}</span>
             </span>
           </li>
         );
@@ -65,7 +73,7 @@ export function ChainHand({ label, people, badges = [] }: { label: string; peopl
 }
 
 /** The end of a round: the result in golf terms, your chain as a hand of cards, and par's hand one tap away. */
-export function WinModal({ strokes, par, chain, badges, parChain, hintsUsed, onPlayAgain, playAgainLabel = 'Play Again', heading, extra }: WinModalProps) {
+export function WinModal({ strokes, par, chain, badges, parChain, hintsUsed, onPlayAgain, playAgainLabel = 'Play Again', heading, extra, toBeat = null, share = null }: WinModalProps) {
   const result = par !== null ? describeResult(strokes, par) : null;
   const underPar = result?.tone === 'under';
   const sameAsPar = parChain !== null && parChain.map(p => p.id).join('|') === chain.map(p => p.id).join('|');
@@ -97,6 +105,7 @@ export function WinModal({ strokes, par, chain, badges, parChain, hintsUsed, onP
             {hintsUsed} {hintsUsed === 1 ? 'wild card' : 'wild cards'}
           </p>
         )}
+        {toBeat !== null && <VersusLine mine={strokes} theirs={toBeat} />}
 
         <div className="mt-6 text-left">
           {chain.length > 0 ? (
@@ -131,10 +140,16 @@ export function WinModal({ strokes, par, chain, badges, parChain, hintsUsed, onP
 
         {extra && <div className="mt-5">{extra}</div>}
 
+        {share && (
+          <div className="mt-5">
+            <ShareButton payload={share.payload} context={share.context} />
+          </div>
+        )}
+
         <button
           type="button"
           onClick={onPlayAgain}
-          className="type-display mt-5 h-14 w-full rounded-xl bg-[var(--foil)] text-2xl font-black uppercase tracking-[0.06em] text-[var(--foil-ink)] shadow-[0_4px_0_var(--foil-deep)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--foil-light)]"
+          className="type-display mt-3 h-14 w-full rounded-xl bg-[var(--foil)] text-2xl font-black uppercase tracking-[0.06em] text-[var(--foil-ink)] shadow-[0_4px_0_var(--foil-deep)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--foil-light)]"
         >
           {playAgainLabel}
         </button>

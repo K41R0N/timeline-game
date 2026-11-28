@@ -5,7 +5,11 @@ import type { PuzzlePerson } from '../../data/dailySchedule';
 import type { ChainStyle } from '../../utils/chainPuzzle';
 import type { SlotOutcome, StyleResult as Result } from '../../utils/dailyProgress';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import type { RoundContext } from '../../utils/roundEvents';
+import type { SharePayload } from '../../utils/share';
 import { CountPlate } from './ChainTable';
+import { ShareButton } from './ShareButton';
+import { VersusLine } from './Versus';
 import { ChainHand } from './WinModal';
 
 const SQUARE: Record<SlotOutcome, { className: string; text: string }> = {
@@ -34,10 +38,14 @@ interface StyleResultProps {
   actionLabel: string;
   onAction: () => void;
   extra?: ReactNode;
+  /** The sharer's score when this round came from a link that carried it. */
+  toBeat?: number | null;
+  /** What Share sends; without it the end screen has no Share button. */
+  share?: { payload: SharePayload; context: RoundContext } | null;
 }
 
 /** The end of an Easy or Medium round: one word, the count, one square per slot, and the chain. */
-export function StyleResult({ style, result, chain, heading, actionLabel, onAction, extra }: StyleResultProps) {
+export function StyleResult({ style, result, chain, heading, actionLabel, onAction, extra, toBeat = null, share = null }: StyleResultProps) {
   const perfect = style === 'easy' ? result.score === 1 : result.score === 0;
   const dialogRef = useDialogFocus<HTMLDivElement>();
   const label = style === 'easy' ? (result.score === 1 ? 'Check' : 'Checks') : result.score === 1 ? 'Miss' : 'Misses';
@@ -60,6 +68,7 @@ export function StyleResult({ style, result, chain, heading, actionLabel, onActi
         </h2>
         <CountPlate label={label} value={result.score} large className="mx-auto mt-4 inline-flex" />
         <ResultSquares squares={result.squares} className="mt-4" />
+        {toBeat !== null && <VersusLine mine={result.score} theirs={toBeat} />}
 
         {chain.length > 0 && (
           <div className="mt-6 text-left">
@@ -70,10 +79,16 @@ export function StyleResult({ style, result, chain, heading, actionLabel, onActi
 
         {extra && <div className="mt-5">{extra}</div>}
 
+        {share && (
+          <div className="mt-5">
+            <ShareButton payload={share.payload} context={share.context} />
+          </div>
+        )}
+
         <button
           type="button"
           onClick={onAction}
-          className="type-display mt-5 h-14 w-full rounded-xl bg-[var(--foil)] text-2xl font-black uppercase tracking-[0.06em] text-[var(--foil-ink)] shadow-[0_4px_0_var(--foil-deep)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--foil-light)]"
+          className="type-display mt-3 h-14 w-full rounded-xl bg-[var(--foil)] text-2xl font-black uppercase tracking-[0.06em] text-[var(--foil-ink)] shadow-[0_4px_0_var(--foil-deep)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--foil-light)]"
         >
           {actionLabel}
         </button>

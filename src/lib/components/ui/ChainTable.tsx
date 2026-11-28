@@ -7,6 +7,8 @@ import { formatLifespan } from '../../utils/GameLogic';
 import { eraOf } from '../../utils/board';
 import { ERA_COLOR, Portrait } from './Portrait';
 import { STYLE_TEXT } from './styles';
+import { BeatPlate } from './Versus';
+import { RoundRules } from './HowToPlay';
 
 /** One number on card stock: Checks in Easy, misses in Medium. */
 export function CountPlate({ label, value, large = false, className = '' }: { label: string; value: number; large?: boolean; className?: string }) {
@@ -16,7 +18,7 @@ export function CountPlate({ label, value, large = false, className = '' }: { la
         large ? 'min-w-[5.5rem] px-4 py-2' : 'min-w-[3.25rem] px-2.5 py-1'
       } ${className}`}
     >
-      <dt className={`font-bold uppercase tracking-[0.1em] ${large ? 'text-[11px]' : 'text-[9px]'}`}>{label}</dt>
+      <dt className={`font-bold uppercase ${large ? 'text-sm tracking-[0.1em]' : 'text-xs tracking-[0.02em]'}`}>{label}</dt>
       <dd className={`type-display font-black leading-none ${large ? 'text-[44px]' : 'text-[26px]'}`}>{value}</dd>
     </dl>
   );
@@ -121,10 +123,12 @@ interface ShellProps {
   dockScrolls?: boolean;
   table: ReactNode;
   overlay?: ReactNode;
+  /** The sharer's score, when the round was opened from a link that carried it. */
+  toBeat?: number | null;
 }
 
 /** The Easy and Medium screen: header and hand in a left column on desktop, stacked around the table on phones. */
-export function StyleShell({ label, style, plate, targetA, targetB, rule, onHome, onRestart, dock, dockScrolls = false, table, overlay }: ShellProps) {
+export function StyleShell({ label, style, plate, targetA, targetB, rule, onHome, onRestart, dock, dockScrolls = false, table, overlay, toBeat = null }: ShellProps) {
   return (
     <div className="flex h-dvh flex-col bg-[var(--table-deep)] text-[var(--table-ink)] lg:flex-row">
       <div className="contents lg:order-1 lg:flex lg:w-[400px] lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--table-line)]">
@@ -141,9 +145,11 @@ export function StyleShell({ label, style, plate, targetA, targetB, rule, onHome
               </svg>
               <span className="hidden lg:inline">Home</span>
             </button>
-            <div className="type-display min-w-0 truncate text-[15px] font-bold uppercase tracking-[0.06em]">
-              {label} · <span className={STYLE_TEXT[style]}>{style}</span>
+            {/* The style comes first, so a narrow header cuts the label rather than the style. */}
+            <div className="type-display min-w-0 truncate text-[15px] font-bold uppercase tracking-[0.06em] lg:whitespace-normal">
+              <span className={STYLE_TEXT[style]}>{style}</span> · {label}
             </div>
+            <RoundRules style={style} />
             {onRestart && (
               <button
                 type="button"
@@ -153,7 +159,10 @@ export function StyleShell({ label, style, plate, targetA, targetB, rule, onHome
                 New game
               </button>
             )}
-            <div className="ml-auto lg:hidden">{plate(false)}</div>
+            <div className="ml-auto flex items-center gap-1.5 lg:hidden">
+              {toBeat !== null && <BeatPlate value={toBeat} />}
+              {plate(false)}
+            </div>
           </div>
           <h1 className="type-display mt-2 text-[24px] font-extrabold uppercase leading-[1.02] tracking-[0.01em] [text-shadow:none] lg:mt-5 lg:text-[34px]">
             <span className="text-[var(--foil)]">{targetA.name}</span>
@@ -161,7 +170,10 @@ export function StyleShell({ label, style, plate, targetA, targetB, rule, onHome
             <span className="text-[var(--foil)]">{targetB.name}</span>
           </h1>
           {rule && <p className="mt-1.5 text-[13px] leading-snug text-[var(--table-muted)] lg:mt-3 lg:text-sm">{rule}</p>}
-          <div className="mt-6 hidden lg:block">{plate(true)}</div>
+          <div className="mt-6 hidden items-center gap-2 lg:flex">
+            {plate(true)}
+            {toBeat !== null && <BeatPlate value={toBeat} large />}
+          </div>
         </header>
 
         <div className={`relative z-20 order-3 shrink-0 border-t ${dockScrolls ? 'max-h-[45dvh] overflow-y-auto lg:max-h-none' : ''} border-[var(--table-line)] bg-[var(--table-deep)] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:mt-auto lg:border-t-0 lg:pb-6`}>
