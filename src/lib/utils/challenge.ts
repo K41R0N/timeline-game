@@ -80,7 +80,10 @@ export function challengeFromCode(roster: RosterPerson[], code: string): Challen
   return { ok: true, challenge: { style: ids.style, puzzle: { a, b, chain: chain as RosterPerson[], decoys: decoys as RosterPerson[] } } };
 }
 
-/** The sharer's score from a `vs` parameter: a whole number from 0 to 999, otherwise none. */
+/** The highest score a link carries; a higher one is left out of the link rather than sent and dropped. */
+export const MAX_LINK_SCORE = 999;
+
+/** The sharer's score from a `vs` parameter: a whole number from 0 to MAX_LINK_SCORE, otherwise none. */
 export function parseScore(raw: string | string[] | null | undefined): number | null {
   return typeof raw === 'string' && /^(0|[1-9][0-9]{0,2})$/.test(raw) ? Number(raw) : null;
 }

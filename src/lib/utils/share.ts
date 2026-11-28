@@ -3,7 +3,7 @@
  * then a link that plays the same puzzle. Nobody but the two targets is named, so the text never
  * gives the answer away.
  */
-import { encodeChallenge, type ChallengeIds } from './challenge';
+import { MAX_LINK_SCORE, encodeChallenge, type ChallengeIds } from './challenge';
 import type { ChainStyle } from './chainPuzzle';
 import type { SlotOutcome } from './dailyProgress';
 import { golfName, signedDifference, type Difficulty } from './GameLogic';
@@ -69,12 +69,17 @@ export function shareText({ score, daily, targets, url }: ShareInput): string {
   return [puzzleLabel(score.style, daily), `${targets[0]} → ${targets[1]}`, `${symbols ? `${symbols} ` : ''}${scoreLine(score)}`, url].join('\n');
 }
 
+/** The `?vs=` part of a link, or nothing when the score is past what a link can carry. */
+function vsQuery(score: number): string {
+  return score <= MAX_LINK_SCORE ? `?vs=${score}` : '';
+}
+
 export function dailyUrl(origin: string, number: number, style: Difficulty, score: number): string {
-  return `${origin}/daily/${number}${style === 'hard' ? '' : `/${style}`}?vs=${score}`;
+  return `${origin}/daily/${number}${style === 'hard' ? '' : `/${style}`}${vsQuery(score)}`;
 }
 
 export function challengeUrl(origin: string, code: string, score: number): string {
-  return `${origin}/c/${code}?vs=${score}`;
+  return `${origin}/c/${code}${vsQuery(score)}`;
 }
 
 type Ided = { id: string };

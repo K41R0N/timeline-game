@@ -36,6 +36,12 @@ describe('shareText', () => {
   it('builds a challenge link with the score to beat', () => {
     expect(challengeUrl('https://example.test', 'h-ed-q1', 4)).toBe('https://example.test/c/h-ed-q1?vs=4');
   });
+
+  it('leaves out a score that a link cannot carry, so every sent score reads back', () => {
+    expect(challengeUrl('https://example.test', 'h-ed-q1', 999)).toBe('https://example.test/c/h-ed-q1?vs=999');
+    expect(challengeUrl('https://example.test', 'h-ed-q1', 1000)).toBe('https://example.test/c/h-ed-q1');
+    expect(dailyUrl('https://example.test', 21, 'easy', 1000)).toBe('https://example.test/daily/21/easy');
+  });
 });
 
 describe('scoreLine and scoreValue', () => {
