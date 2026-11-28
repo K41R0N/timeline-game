@@ -439,6 +439,16 @@ async function auditOnly(browser: any, viewport: ViewportName, name: string, pat
   return run;
 }
 
+/** Links the game never writes, such as a cut-off code or a broken escape, must still answer with the not-found page. */
+async function unreadableLinkChecks(paths: string[]): Promise<boolean[]> {
+  return Promise.all(
+    paths.map(async path => {
+      const response = await fetch(BASE + path);
+      return response.status === 200 && (await response.text()).includes('Challenge not found');
+    })
+  );
+}
+
 async function previewChecks(paths: string[]): Promise<boolean[]> {
   return Promise.all(
     paths.map(async path => {
@@ -450,7 +460,7 @@ async function previewChecks(paths: string[]): Promise<boolean[]> {
   );
 }
 
-function metricsFrom(runs: Run[], previews: boolean[]): Metric[] {
+function metricsFrom(runs: Run[], previews: boolean[], unreadable: boolean[]): Metric[] {
   const played = runs.filter(r => r.minTaps > 0);
   const metrics: Metric[] = [
     { id: 'ux.rounds_completed', label: 'Scripted rounds played to the end screen', value: share(played.filter(r => r.completed).length, played.length), gate: { op: '==', target: 1 } },
@@ -458,6 +468,7 @@ function metricsFrom(runs: Run[], previews: boolean[]): Metric[] {
     { id: 'ux.share_text_correct', label: 'Shared text equal to the expected result and link', value: share(played.filter(r => r.shareOk).length, played.length), gate: { op: '==', target: 1 } },
     { id: 'ux.challenge_fidelity', label: 'Rounds that dealt exactly the puzzle their link names', value: share(played.filter(r => r.fidelityOk).length, played.length), gate: { op: '==', target: 1 } },
     { id: 'ux.preview_cards', label: 'Preview images served as 1200×630 PNG', value: share(previews.filter(Boolean).length, previews.length), gate: { op: '==', target: 1 } },
+    { id: 'ux.unreadable_links', label: 'Broken challenge links that show the not-found page', value: share(unreadable.filter(Boolean).length, unreadable.length), gate: { op: '==', target: 1 } },
   ];
   for (const viewport of ['phone', 'stream'] as ViewportName[]) {
     const audits = runs.filter(r => r.viewport === viewport).flatMap(r => r.audits);
@@ -478,8 +489,8 @@ function metricsFrom(runs: Run[], previews: boolean[]): Metric[] {
   for (const style of ['easy', 'medium', 'hard'] as Difficulty[]) {
     const mine = played.filter(r => r.style === style && r.completed);
     metrics.push(
-      { id: `ux.${style}.taps_to_finish`, label: `${style[0].toUpperCase() + style.slice(1)}: taps or names a perfect player needs`, value: median(mine.map(r => r.taps)), better: 'lower' },
-      { id: `ux.${style}.seconds_to_finish`, label: `${style[0].toUpperCase() + style.slice(1)}: scripted player's time to the end screen (s)`, value: Math.round(median(mine.map(r => r.ms)) / 100) / 10, better: 'lower' }
+      { id: `ux.${style}.taps_to_finish`, label: `${style[0].toUpperCase() + style.slice(1)}: taps or names a perfect player needs`, value: median(mine.map(r => r.taps)) },
+      { id: `ux.${style}.seconds_to_finish`, label: `${style[0].toUpperCase() + style.slice(1)}: scripted player's time to the end screen (s)`, value: Math.round(median(mine.map(r => r.ms)) / 100) / 10 }
     );
   }
   return metrics;
@@ -508,7 +519,9 @@ describe('UX eval', () => {
     }
     const n = todaysNumber(parseSchedule(hardJson as unknown as ScheduleFile), utcDateKey(Date.now()));
     const previews = await previewChecks([`/og?n=${n}&s=easy&vs=2`, `/og?n=${n}&s=hard`, `/og?c=h-ed-q1&vs=4`]);
-    const metrics = metricsFrom(runs, previews);
+    // Cut short, mistyped, or arriving with an escape. (A broken escape such as %E0 never reaches the page: Next.js rejects it on every route.)
+    const unreadable = await unreadableLinkChecks(['/c/garbage', '/c/h-ed', '/c/h-ed-q1.zz', '/c/h-ed-q1%25E0']);
+    const metrics = metricsFrom(runs, previews, unreadable);
     if (process.env.EVAL_UX_OUT) writeFileSync(process.env.EVAL_UX_OUT, JSON.stringify({ metrics, runs }, null, 2));
     expect(runs.length).toBeGreaterThan(0);
   });

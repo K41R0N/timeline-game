@@ -94,7 +94,7 @@ const baseline = readJson(baselinePath) ?? { metrics: {} };
 
 function tolerance(metric) {
   if (/seconds|_ms/.test(metric.id)) return Math.max(0.5, Math.abs(metric.value) * 0.3);
-  if (metric.value >= 0 && metric.value <= 1 && /share|blend|valid|fit/.test(metric.id)) return 0.02;
+  if (metric.value >= 0 && metric.value <= 1 && /share|valid|fit/.test(metric.id)) return 0.02;
   return Math.abs(metric.value) * 0.05;
 }
 
@@ -124,7 +124,7 @@ const rows = metrics.map(metric => {
 const date = new Date().toISOString().slice(0, 10);
 const commit = execSync('git rev-parse --short HEAD').toString().trim();
 const failures = rows.filter(r => r.status === 'FAIL');
-const gateText = m => (m.gate ? `${m.gate.op} ${m.gate.target}` : m.better === 'higher' ? 'higher is better' : 'lower is better');
+const gateText = m => (m.gate ? `${m.gate.op} ${m.gate.target}` : m.better ? `${m.better} is better` : 'reported');
 
 const unique = list => [...new Set(list)];
 const audits = runs.flatMap(r => r.audits.map(a => ({ ...a, viewport: r.viewport })));

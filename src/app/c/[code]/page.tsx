@@ -1,10 +1,9 @@
 import Link from 'next/link';
 import { ChallengeRound, challengeCard, challengeFromCode, loadRoster, pageMetadata, parseScore, previewImagePath } from '@/lib';
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+import type { SearchParams } from '../../searchParams';
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: SearchParams }) {
-  const code = decodeURIComponent((await params).code);
+  const { code } = await params;
   const score = parseScore((await searchParams).vs);
   return pageMetadata(challengeCard(await loadRoster(), code, score), previewImagePath({ daily: null, style: 'hard', code, toBeat: score }));
 }
@@ -13,7 +12,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
 export default async function ChallengePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: SearchParams }) {
   const { code } = await params;
   const toBeat = parseScore((await searchParams).vs);
-  const result = challengeFromCode(await loadRoster(), decodeURIComponent(code));
+  const result = challengeFromCode(await loadRoster(), code);
   if (!result.ok) return <Unreadable />;
   return <ChallengeRound challenge={result.challenge} toBeat={toBeat} />;
 }

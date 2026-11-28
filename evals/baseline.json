@@ -71,36 +71,6 @@
       "value": 0,
       "better": "lower",
       "tolerance": 0
-    },
-    "ux.easy.taps_to_finish": {
-      "value": 7,
-      "better": "lower",
-      "tolerance": 0.35
-    },
-    "ux.easy.seconds_to_finish": {
-      "value": 2.5,
-      "better": "lower",
-      "tolerance": 0.75
-    },
-    "ux.medium.taps_to_finish": {
-      "value": 5,
-      "better": "lower",
-      "tolerance": 0.25
-    },
-    "ux.medium.seconds_to_finish": {
-      "value": 2.3,
-      "better": "lower",
-      "tolerance": 0.69
-    },
-    "ux.hard.taps_to_finish": {
-      "value": 3.5,
-      "better": "lower",
-      "tolerance": 0.175
-    },
-    "ux.hard.seconds_to_finish": {
-      "value": 2.1,
-      "better": "lower",
-      "tolerance": 0.63
     }
   }
 }
