@@ -7,7 +7,7 @@ import type { PuzzlePerson } from '../data/dailySchedule';
 import type { RosterPerson } from '../data/roster';
 import { challengeFromCode } from './challenge';
 import { formatLifespan, type Difficulty } from './GameLogic';
-import { puzzleLabel } from './share';
+import { puzzleLabel, styleLabel } from './share';
 
 export interface CardPerson {
   name: string;
@@ -44,8 +44,7 @@ export function challengeCard(roster: RosterPerson[], code: string, score: numbe
   if (!result.ok) return GENERIC_CARD;
   const { challenge } = result;
   const [a, b] = challenge.style === 'hard' ? [challenge.a, challenge.b] : [challenge.puzzle.a, challenge.puzzle.b];
-  const label = puzzleLabel(challenge.style, null).replace('History Links', 'History Links challenge');
-  return { label, targets: cardTargets(a, b), toBeat: toBeat(challenge.style, score) };
+  return { label: `History Links challenge · ${styleLabel(challenge.style)}`, targets: cardTargets(a, b), toBeat: toBeat(challenge.style, score) };
 }
 
 /** The page description that goes with a card. */

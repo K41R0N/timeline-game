@@ -2,10 +2,9 @@ import { connection } from 'next/server';
 import { DailyStyleRound, currentTime, parseScore, type ChainStyle } from '@/lib';
 import { dailyStylePuzzle, dailyToday, parsePuzzleParam } from '@/lib/server/daily';
 import { NotOut } from './NotOut';
+import type { SearchParams } from '../../searchParams';
 
 /** One Easy or Medium daily puzzle. Rendered per request, so a puzzle exists only once its UTC date arrives. */
-export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
 export async function StylePage({ style, params, searchParams }: { style: ChainStyle; params: Promise<{ n: string }>; searchParams: SearchParams }) {
   await connection();
   const { n: raw } = await params;

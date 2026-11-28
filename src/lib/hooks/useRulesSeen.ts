@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
 /** Set once a browser has closed How to play; a convenience, so a failed read just shows the rules again. */
 export const RULES_SEEN_KEY = 'history-links-rules-seen-v1';
@@ -41,13 +41,11 @@ export function useRulesDialog() {
   const seen = useSyncExternalStore(noSubscription, () => rulesSeen(), () => true);
   const [closed, setClosed] = useState(false);
   const [asked, setAsked] = useState(false);
-  return {
-    open: asked || (!seen && !closed),
-    show: () => setAsked(true),
-    close: () => {
-      markRulesSeen();
-      setClosed(true);
-      setAsked(false);
-    },
-  };
+  const show = useCallback(() => setAsked(true), []);
+  const close = useCallback(() => {
+    markRulesSeen();
+    setClosed(true);
+    setAsked(false);
+  }, []);
+  return { open: asked || (!seen && !closed), show, close };
 }

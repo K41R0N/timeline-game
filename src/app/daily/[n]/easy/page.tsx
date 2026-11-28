@@ -1,5 +1,6 @@
 import { dailyMetadata } from '../metadata';
-import { StylePage, type SearchParams } from '../StylePage';
+import type { SearchParams } from '../../../searchParams';
+import { StylePage } from '../StylePage';
 
 export function generateMetadata({ params, searchParams }: { params: Promise<{ n: string }>; searchParams: SearchParams }) {
   return dailyMetadata('easy', params, searchParams);

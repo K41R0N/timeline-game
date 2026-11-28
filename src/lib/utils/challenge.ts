@@ -24,8 +24,6 @@ const STYLE_LETTER: Record<Difficulty, string> = { easy: 'e', medium: 'm', hard:
 const LETTER_STYLE: Record<string, Difficulty> = { e: 'easy', m: 'medium', h: 'hard' };
 const QID = /^Q[1-9][0-9]*$/;
 const ID_PART = /^[0-9a-z]+$/;
-/** Highest score a link may carry; anything above is not a real result. */
-export const MAX_LINK_SCORE = 99;
 
 function chainCountFits(style: Difficulty, chain: number, decoys: number): boolean {
   if (style === 'hard') return chain === 0 && decoys === 0;
@@ -84,9 +82,7 @@ export function challengeFromCode(roster: RosterPerson[], code: string): Challen
 
 /** The sharer's score from a `vs` parameter: a whole number from 0 to 99, otherwise none. */
 export function parseScore(raw: string | string[] | null | undefined): number | null {
-  if (typeof raw !== 'string' || !/^(0|[1-9][0-9]?)$/.test(raw)) return null;
-  const score = Number(raw);
-  return score <= MAX_LINK_SCORE ? score : null;
+  return typeof raw === 'string' && /^(0|[1-9][0-9]?)$/.test(raw) ? Number(raw) : null;
 }
 
 /** How a viewer's score compares with the sharer's; lower is better in every style. */

@@ -55,9 +55,12 @@ function grid(score: ShareScore): string {
   return score.links.map(link => LINK[link]).join('') + WILD_CARD.repeat(score.wildCards);
 }
 
+export function styleLabel(style: Difficulty): string {
+  return capitalized(style);
+}
+
 export function puzzleLabel(style: Difficulty, daily: number | null): string {
-  const name = capitalized(style);
-  return daily === null ? `History Links · ${name}` : `History Links #${daily} · ${name}`;
+  return daily === null ? `History Links · ${styleLabel(style)}` : `History Links #${daily} · ${styleLabel(style)}`;
 }
 
 export function shareText({ score, daily, targets, url }: ShareInput): string {

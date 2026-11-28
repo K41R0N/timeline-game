@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { GENERIC_CARD, currentTime, dailyCard, pageMetadata, parseScore, previewImagePath, type Difficulty } from '@/lib';
 import { dailyPuzzle, dailyStylePuzzle, parsePuzzleParam } from '@/lib/server/daily';
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+import type { SearchParams } from '../../searchParams';
 
 /** A daily page's title, description and preview card, gated by the puzzle's UTC date like the page itself. */
 export async function dailyMetadata(style: Difficulty, params: Promise<{ n: string }>, searchParams: SearchParams): Promise<Metadata> {

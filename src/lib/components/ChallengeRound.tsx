@@ -10,6 +10,7 @@ import { analytics } from '../services/analytics';
 import type { Challenge } from '../utils/challenge';
 import type { ChainStyle, StylePuzzle } from '../utils/chainPuzzle';
 import { chainRoundStartedProps, challengePlay, roundStartedProps, type RoundContext } from '../utils/roundEvents';
+import { DailyLoading } from './DailyRound';
 import { EasyRound } from './EasyRound';
 import { GameRound } from './GameRound';
 import { MediumRound } from './MediumRound';
@@ -59,13 +60,7 @@ function HardChallenge({ a, b, toBeat, context }: { a: RosterPerson; b: RosterPe
     };
   }, [targets, context]);
 
-  if (!targets) {
-    return (
-      <div className="flex h-dvh w-full items-center justify-center bg-[var(--table-deep)]">
-        <div className="type-display animate-pulse text-2xl font-extrabold uppercase tracking-[0.08em] text-[var(--chalk-text)]">Dealing the challenge</div>
-      </div>
-    );
-  }
+  if (!targets) return <DailyLoading text="Dealing the challenge" />;
 
   return (
     <GameRound

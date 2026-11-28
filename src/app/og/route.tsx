@@ -13,6 +13,9 @@ const CARD_INK = '#18242a';
 const CARD_MUTED = '#4f5f64';
 const CHALK = '#f3cf86';
 
+let font: Promise<Buffer> | null = null;
+const displayFont = () => (font ??= readFile(join(process.cwd(), 'assets/fonts/BigShoulders-ExtraBold.woff')));
+
 /** The card for a request: a daily's number and style (gated by its UTC date like the page), or a challenge code. */
 async function cardFor(params: URLSearchParams): Promise<PreviewCard> {
   const score = parseScore(params.get('vs'));
@@ -67,11 +70,10 @@ function Card({ card }: { card: PreviewCard }) {
 /** The 1200×630 preview image for a pasted daily or challenge link. */
 export async function GET(request: Request) {
   const card = await cardFor(new URL(request.url).searchParams);
-  const font = await readFile(join(process.cwd(), 'assets/fonts/BigShoulders-ExtraBold.woff'));
   return new ImageResponse(<Card card={card} />, {
     width: 1200,
     height: 630,
-    fonts: [{ name: 'Big Shoulders', data: font, weight: 800, style: 'normal' }],
+    fonts: [{ name: 'Big Shoulders', data: await displayFont(), weight: 800, style: 'normal' }],
     // A published puzzle and a challenge code never change; the generic card might become a real one at midnight.
     headers: { 'Cache-Control': card === GENERIC_CARD ? 'no-store' : 'public, max-age=86400' },
   });

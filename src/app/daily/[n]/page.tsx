@@ -3,14 +3,13 @@ import { DailyRound, currentTime, parseScore } from '@/lib';
 import { dailyPuzzle, dailyToday, parsePuzzleParam } from '@/lib/server/daily';
 import { dailyMetadata } from './metadata';
 import { NotOut } from './NotOut';
-
-/** One daily puzzle, played Hard. Rendered per request, so a puzzle exists only once its UTC date arrives. */
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+import type { SearchParams } from '../../searchParams';
 
 export function generateMetadata({ params, searchParams }: { params: Promise<{ n: string }>; searchParams: SearchParams }) {
   return dailyMetadata('hard', params, searchParams);
 }
 
+/** One daily puzzle, played Hard. Rendered per request, so a puzzle exists only once its UTC date arrives. */
 export default async function DailyPuzzlePage({ params, searchParams }: { params: Promise<{ n: string }>; searchParams: SearchParams }) {
   await connection();
   const { n: raw } = await params;

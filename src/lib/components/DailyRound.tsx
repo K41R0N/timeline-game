@@ -46,10 +46,10 @@ export function DailyRound(props: DailyRoundProps) {
   return <LoadedDailyRound {...props} progress={progress} />;
 }
 
-export function DailyLoading() {
+export function DailyLoading({ text = "Dealing today's puzzle" }: { text?: string }) {
   return (
     <div className="flex h-dvh w-full items-center justify-center bg-[var(--table-deep)]">
-      <div className="type-display animate-pulse text-2xl font-extrabold uppercase tracking-[0.08em] text-[var(--chalk-text)]">Dealing today&apos;s puzzle</div>
+      <div className="type-display animate-pulse text-2xl font-extrabold uppercase tracking-[0.08em] text-[var(--chalk-text)]">{text}</div>
     </div>
   );
 }
