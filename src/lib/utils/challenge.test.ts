@@ -48,6 +48,8 @@ describe('challenge codes', () => {
     ['illegal characters', 'h-ED-q1'],
     ['an empty id', 'h--q1'],
     ['nothing at all', ''],
+    ['an inherited object key as the style', 'constructor-ed-q1-zz-yy'],
+    ['a prototype key as the style', '__proto__-ed-q1-zz-yy'],
   ])('rejects %s', (_label, code) => {
     expect(decodeChallenge(code)).toBeNull();
     expect(challengeFromCode(roster, code)).toEqual({ ok: false, reason: 'malformed' });
@@ -70,11 +72,13 @@ describe('scores in links', () => {
     ['2', 2],
     ['0', 0],
     ['99', 99],
+    ['100', 100],
+    ['999', 999],
   ])('reads %s', (raw, expected) => {
     expect(parseScore(raw)).toBe(expected);
   });
 
-  it.each(['-1', '3.5', 'abc', '100', '', ' 2'])('ignores %j', raw => {
+  it.each(['-1', '3.5', 'abc', '1000', '007', '', ' 2'])('ignores %j', raw => {
     expect(parseScore(raw)).toBeNull();
   });
 

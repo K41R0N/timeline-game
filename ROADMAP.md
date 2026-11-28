@@ -32,7 +32,7 @@ The game can be played well and, once the open pull request merges, shared. It c
 2. [#43](https://github.com/K41R0N/timeline-game/issues/43) Turn PostHog on: create the project, set `NEXT_PUBLIC_POSTHOG_KEY` in Vercel, then build the insights in `DEPLOYMENT.md`, now including share rate and challenge conversion.
 3. [#59](https://github.com/K41R0N/timeline-game/issues/59) Share results and challenge links in all three styles, with preview cards: built on branch `ccr-eb562100-0cl3wr` (plan `docs/plans/2026-11-27-2121-feat-share-challenge-evals-plan.md`), waiting to merge.
 4. [#65](https://github.com/K41R0N/timeline-game/issues/65) How to play on a first visit and from a "?" in every round: built on the same branch.
-5. [#66](https://github.com/K41R0N/timeline-game/issues/66) Stream and phone readability: `npm run eval` now holds every round to a 14 px text floor, WCAG AA contrast, 24 px targets and no overflow at 1280×720 and on an iPhone 13. Remaining: a webcam-safe area for stream layouts, and a check on physical phones (Safari, the on-screen keyboard over the dock).
+5. [#66](https://github.com/K41R0N/timeline-game/issues/66) Stream and phone readability: `npm run eval` now holds every round to WCAG AA contrast, 24 px targets and no overflow on an iPhone 13 and at 1280×720, with a text floor of 12 px on the phone and 14 px at 1280×720. Remaining: a webcam-safe area for stream layouts, and a check on physical phones (Safari, the on-screen keyboard over the dock).
 
 Quality is now measured by `npm run eval` (gameplay and UX evals, scorecards in `docs/evals/`, baseline in `evals/baseline.json`). New work should keep it green and record improvements in the baseline.
 

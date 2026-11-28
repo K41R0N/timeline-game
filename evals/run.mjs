@@ -55,10 +55,12 @@ const readJson = path => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8
 
 let metrics = [];
 let runs = [];
+/** Vitest runs that exited non-zero: a failed assertion fails the command even when its results were written. */
+const failedSteps = [];
 
 if (wantGameplay) {
   const out = join(work, 'gameplay.json');
-  step('Gameplay eval', 'npx', ['vitest', 'run', 'src/lib/evals/gameplay.test.ts'], { EVAL_GAMEPLAY_OUT: out });
+  if (!step('Gameplay eval', 'npx', ['vitest', 'run', 'src/lib/evals/gameplay.test.ts'], { EVAL_GAMEPLAY_OUT: out })) failedSteps.push('gameplay eval');
   metrics.push(...(readJson(out) ?? [{ id: 'gameplay.ran', label: 'Gameplay eval produced results', value: 0, gate: { op: '==', target: 1 } }]));
 }
 
@@ -74,11 +76,12 @@ if (wantUx) {
   try {
     await waitFor(base);
     const out = join(work, 'ux.json');
-    step('UX eval (Playwright, Wikimedia answered from the roster)', 'npx', ['vitest', 'run', '--config', 'vitest.evals.config.ts'], {
+    const uxPassed = step('UX eval (Playwright, Wikimedia answered from the roster)', 'npx', ['vitest', 'run', '--config', 'vitest.evals.config.ts'], {
       EVAL_BASE_URL: base,
       EVAL_UX_OUT: out,
       EVAL_ARTIFACTS: artifacts,
     });
+    if (!uxPassed) failedSteps.push('UX eval');
     const ux = readJson(out);
     metrics.push(...(ux?.metrics ?? [{ id: 'ux.ran', label: 'UX eval produced results', value: 0, gate: { op: '==', target: 1 } }]));
     runs = ux?.runs ?? [];
@@ -168,5 +171,6 @@ if (args.has('--update-baseline')) {
 console.log(`\n📊 Scorecard: ${scorecard}`);
 if (runs.some(r => r.failure)) console.log(`🔍 Screenshots of failed runs: ${artifacts}`);
 for (const { metric, note } of failures) console.log(`❌ ${metric.id} = ${metric.value} (${gateText(metric)}${note ? `, ${note}` : ''})`);
-console.log(failures.length ? `\n❌ ${failures.length} failing metrics` : '\n✅ Every metric passes');
-process.exit(failures.length ? 1 : 0);
+for (const name of failedSteps) console.log(`❌ The ${name} run failed; see its output above`);
+console.log(failures.length || failedSteps.length ? `\n❌ ${failures.length} failing metrics, ${failedSteps.length} failed runs` : '\n✅ Every metric passes');
+process.exit(failures.length || failedSteps.length ? 1 : 0);

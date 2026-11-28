@@ -117,6 +117,9 @@ npm run build      # must pass before committing
 npm test           # Vitest, offline (replays __fixtures__, checks the committed roster)
 npm run lint       # ESLint CLI (Next 16 removed `next lint`); warnings only, tracked in #44
 npm run eval       # Both evals: build, serve, play every style at phone and 720p; scorecard in docs/evals/, compared with evals/baseline.json
+                   # The UX half needs Playwright and Chromium, which npm install does not add:
+                   #   npm install --no-save playwright && npx playwright install chromium
+                   # (cloud sessions already have both preinstalled; do not reinstall there)
 npm run eval:gameplay   # Puzzle quality only (no browser); npm test runs its gates too
 npx tsc --noEmit
 

@@ -117,18 +117,17 @@ function LoadedDailyRound({ puzzle: incoming, todayNumber, nextSwitchAt, toBeat,
     const [a, b] = targets ?? [figureFrom(puzzle.targetA), figureFrom(puzzle.targetB)];
     const final = attempt.figures.length > 0 ? finalChain(a, b, attempt.figures) : null;
     const result = attempt.result!;
-    const payload = final
-      ? hardSharePayload({
-          strokes: result.strokes,
-          par: result.par,
-          chain: final.chain,
-          badges: final.badges,
-          wildCards: result.hintsUsed,
-          targets: [a, b],
-          where: { kind: 'daily', number: n },
-          origin: window.location.origin,
-        })
-      : null;
+    // A result older than a week keeps its score but not its board; it still shares, without the link symbols.
+    const payload = hardSharePayload({
+      strokes: result.strokes,
+      par: result.par,
+      chain: final?.chain ?? [],
+      badges: final?.badges ?? [],
+      wildCards: result.hintsUsed,
+      targets: [a, b],
+      where: { kind: 'daily', number: n },
+      origin: window.location.origin,
+    });
     return (
       <div className="min-h-dvh bg-[var(--table-deep)]">
       <WinModal

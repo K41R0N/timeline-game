@@ -31,7 +31,14 @@ import { createWikimediaStub } from './wikimediaStub';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Playwright is loaded untyped from the preinstalled copy */
 // The preinstalled Playwright is resolved the way Node resolves it, not through Vite.
-const { chromium, devices } = createRequire(import.meta.url)('playwright');
+function loadPlaywright() {
+  try {
+    return createRequire(import.meta.url)('playwright');
+  } catch {
+    throw new Error('The UX eval needs Playwright and Chromium: npm install --no-save playwright && npx playwright install chromium');
+  }
+}
+const { chromium, devices } = loadPlaywright();
 
 const BASE = process.env.EVAL_BASE_URL ?? 'http://localhost:3000';
 const roster: RosterPerson[] = (rosterFile as unknown as RosterFile).people.map(fromRosterRow);
@@ -176,6 +183,8 @@ function auditScreen({ rule, primary }: { rule: string | null; primary: { css: s
 }
 
 interface Run {
+  /** A scripted round (as opposed to a screen that is only audited), known before play starts. */
+  scripted: boolean;
   name: string;
   viewport: ViewportName;
   style: Difficulty;
@@ -284,7 +293,8 @@ interface Scenario {
 
 function hardShare(targets: [PuzzlePerson, PuzzlePerson], chain: PuzzlePerson[], url: (score: number) => string, daily: number | null): string {
   const final = finalChain(figure(targets[0]), figure(targets[1]), [targets[0], ...chain, targets[1]].map(figure))!;
-  const score: ShareScore = { style: 'hard', strokes: chain.length, par: chain.length, links: hardLinks(final.chain, final.badges), wildCards: 0 };
+  const longBridges = final.badges.filter(badge => badge.kind === 'longBridge').length;
+  const score: ShareScore = { style: 'hard', strokes: chain.length, par: chain.length, links: hardLinks(final.chain, final.badges), longBridges, wildCards: 0 };
   return shareText({ score, daily, targets: [targets[0].name, targets[1].name], url: url(chain.length) });
 }
 
@@ -373,7 +383,7 @@ function scenarios(): Scenario[] {
 
 async function runScenario(browser: any, viewport: ViewportName, scenario: Scenario): Promise<Run> {
   const { context, page, errors } = await openPage(browser, viewport);
-  const run: Run = { name: scenario.name, viewport, style: scenario.style, completed: false, ms: 0, taps: 0, minTaps: 0, shareOk: null, fidelityOk: null, errors, audits: [] };
+  const run: Run = { scripted: true, name: scenario.name, viewport, style: scenario.style, completed: false, ms: 0, taps: 0, minTaps: 0, shareOk: null, fidelityOk: null, errors, audits: [] };
   const started = Date.now();
   try {
     await page.goto(BASE + scenario.path);
@@ -423,7 +433,7 @@ async function runScenario(browser: any, viewport: ViewportName, scenario: Scena
 
 async function auditOnly(browser: any, viewport: ViewportName, name: string, path: string, rule: string | null, primary: Control | null): Promise<Run> {
   const { context, page, errors } = await openPage(browser, viewport);
-  const run: Run = { name, viewport, style: 'hard', completed: true, ms: 0, taps: 0, minTaps: 0, shareOk: null, fidelityOk: null, errors, audits: [] };
+  const run: Run = { scripted: false, name, viewport, style: 'hard', completed: true, ms: 0, taps: 0, minTaps: 0, shareOk: null, fidelityOk: null, errors, audits: [] };
   try {
     await page.goto(BASE + path);
     await page.locator('h1').first().waitFor({ timeout: 20000 });
@@ -461,9 +471,11 @@ async function previewChecks(paths: string[]): Promise<boolean[]> {
 }
 
 function metricsFrom(runs: Run[], previews: boolean[], unreadable: boolean[]): Metric[] {
-  const played = runs.filter(r => r.minTaps > 0);
+  const played = runs.filter(r => r.scripted);
+  const audited = runs.filter(r => !r.scripted);
   const metrics: Metric[] = [
     { id: 'ux.rounds_completed', label: 'Scripted rounds played to the end screen', value: share(played.filter(r => r.completed).length, played.length), gate: { op: '==', target: 1 } },
+    { id: 'ux.screens_loaded', label: 'Audited screens (menu, archive, free play) that loaded', value: share(audited.filter(r => r.completed).length, audited.length), gate: { op: '==', target: 1 } },
     { id: 'ux.console_errors', label: 'Console errors across every run', value: runs.reduce((sum, r) => sum + r.errors.length, 0), gate: { op: '==', target: 0 } },
     { id: 'ux.share_text_correct', label: 'Shared text equal to the expected result and link', value: share(played.filter(r => r.shareOk).length, played.length), gate: { op: '==', target: 1 } },
     { id: 'ux.challenge_fidelity', label: 'Rounds that dealt exactly the puzzle their link names', value: share(played.filter(r => r.fidelityOk).length, played.length), gate: { op: '==', target: 1 } },

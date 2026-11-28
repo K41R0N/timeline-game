@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { challengeUrl, dailyUrl, hardLinks, scoreLine, scoreValue, sharePayload, shareText } from './share';
+import { challengeUrl, dailyUrl, hardLinks, hardSharePayload, scoreLine, scoreValue, sharePayload, shareText } from './share';
 
 const targets: [string, string] = ['Cleopatra', 'Napoleon'];
 
@@ -18,8 +18,13 @@ describe('shareText', () => {
   });
 
   it('writes a Hard result with one symbol per link, wild cards, strokes against par and the golf name', () => {
-    const text = shareText({ score: { style: 'hard', strokes: 3, par: 4, links: ['plain', 'clutch', 'plain', 'plain'], wildCards: 1 }, daily: 9, targets, url: 'u' });
+    const text = shareText({ score: { style: 'hard', strokes: 3, par: 4, links: ['plain', 'clutch', 'plain', 'plain'], longBridges: 0, wildCards: 1 }, daily: 9, targets, url: 'u' });
     expect(text.split('\n')).toEqual(['History Links #9 · Hard', 'Cleopatra → Napoleon', '🟩⚡🟩🟩🃏 3 strokes · par 4 · Birdie', 'u']);
+  });
+
+  it('marks each Long bridge after the links, before the wild cards', () => {
+    const text = shareText({ score: { style: 'hard', strokes: 3, par: 3, links: ['plain', 'plain', 'plain'], longBridges: 1, wildCards: 1 }, daily: null, targets, url: 'u' });
+    expect(text.split('\n')[2]).toBe('🟩🟩🟩🌉🃏 3 strokes · par 3 · Par');
   });
 
   it('never names anyone but the targets', () => {
@@ -37,9 +42,9 @@ describe('scoreLine and scoreValue', () => {
   it.each([
     [{ style: 'easy' as const, score: 1, squares: [] }, '1 Check', 1],
     [{ style: 'medium' as const, score: 0, squares: [] }, '0 Misses', 0],
-    [{ style: 'hard' as const, strokes: 4, par: 4, links: [], wildCards: 0 }, '4 strokes · par 4 · Par', 4],
-    [{ style: 'hard' as const, strokes: 7, par: 4, links: [], wildCards: 0 }, '7 strokes · par 4 · +3', 7],
-    [{ style: 'hard' as const, strokes: 1, par: null, links: [], wildCards: 0 }, '1 stroke', 1],
+    [{ style: 'hard' as const, strokes: 4, par: 4, links: [], longBridges: 0, wildCards: 0 }, '4 strokes · par 4 · Par', 4],
+    [{ style: 'hard' as const, strokes: 7, par: 4, links: [], longBridges: 0, wildCards: 0 }, '7 strokes · par 4 · +3', 7],
+    [{ style: 'hard' as const, strokes: 1, par: null, links: [], longBridges: 0, wildCards: 0 }, '1 stroke', 1],
   ])('describes %j', (score, line, value) => {
     expect(scoreLine(score)).toBe(line);
     expect(scoreValue(score)).toBe(value);
@@ -54,9 +59,26 @@ describe('hardLinks', () => {
   });
 });
 
+describe('hardSharePayload', () => {
+  it('counts Long bridge badges from the finished chain', () => {
+    const chain = [{ id: 'Q1', name: 'A' }, { id: 'Q2', name: 'B' }, { id: 'Q3', name: 'C' }];
+    const payload = hardSharePayload({
+      strokes: 1,
+      par: 1,
+      chain,
+      badges: [{ kind: 'longBridge', person: { id: 'Q2' } }],
+      wildCards: 0,
+      targets: [chain[0], chain[2]],
+      where: { kind: 'daily', number: 3 },
+      origin: 'https://example.test',
+    });
+    expect(payload?.text.split('\n')[2]).toBe('🟩🟩🌉 1 stroke · par 1 · Par');
+  });
+});
+
 describe('sharePayload', () => {
   const ids = { style: 'hard' as const, targets: ['Q517', 'Q937'] as [string, string], chain: [], decoys: [] };
-  const score = { style: 'hard' as const, strokes: 3, par: 4, links: [], wildCards: 0 };
+  const score = { style: 'hard' as const, strokes: 3, par: 4, links: [], longBridges: 0, wildCards: 0 };
 
   it('links a free-play round to its challenge', () => {
     const payload = sharePayload(score, { kind: 'challenge' }, ids, targets, 'https://example.test');

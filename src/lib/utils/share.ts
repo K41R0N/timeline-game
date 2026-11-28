@@ -12,7 +12,7 @@ export type HardLink = 'plain' | 'clutch';
 
 export type ShareScore =
   | { style: ChainStyle; score: number; squares: SlotOutcome[] }
-  | { style: 'hard'; strokes: number; par: number | null; links: HardLink[]; wildCards: number };
+  | { style: 'hard'; strokes: number; par: number | null; links: HardLink[]; longBridges: number; wildCards: number };
 
 export interface ShareInput {
   score: ShareScore;
@@ -24,6 +24,7 @@ export interface ShareInput {
 
 const SQUARE: Record<SlotOutcome, string> = { first: '🟩', later: '🟨', revealed: '⬜' };
 const LINK: Record<HardLink, string> = { plain: '🟩', clutch: '⚡' };
+const LONG_BRIDGE = '🌉';
 const WILD_CARD = '🃏';
 
 function capitalized(word: string): string {
@@ -52,7 +53,7 @@ export function scoreLine(score: ShareScore): string {
 
 function grid(score: ShareScore): string {
   if (score.style !== 'hard') return score.squares.map(square => SQUARE[square]).join('');
-  return score.links.map(link => LINK[link]).join('') + WILD_CARD.repeat(score.wildCards);
+  return score.links.map(link => LINK[link]).join('') + LONG_BRIDGE.repeat(score.longBridges) + WILD_CARD.repeat(score.wildCards);
 }
 
 export function styleLabel(style: Difficulty): string {
@@ -125,7 +126,8 @@ export function hardSharePayload(input: {
   origin: string;
 }): SharePayload | null {
   const { strokes, par, chain, badges, wildCards, targets, where, origin } = input;
-  const score: ShareScore = { style: 'hard', strokes, par, links: hardLinks(chain, badges), wildCards };
+  const longBridges = badges.filter(badge => badge.kind === 'longBridge').length;
+  const score: ShareScore = { style: 'hard', strokes, par, links: hardLinks(chain, badges), longBridges, wildCards };
   const ids: ChallengeIds = { style: 'hard', targets: [targets[0].id, targets[1].id], chain: [], decoys: [] };
   return sharePayload(score, where, ids, [targets[0].name, targets[1].name], origin);
 }

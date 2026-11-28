@@ -54,8 +54,8 @@ export function decodeChallenge(code: string): ChallengeIds | null {
   const [main, decoyPart, ...extra] = code.split('.');
   if (extra.length > 0 || decoyPart === '') return null;
   const [letter, ...parts] = main.split('-');
+  if (!Object.prototype.hasOwnProperty.call(LETTER_STYLE, letter)) return null;
   const style = LETTER_STYLE[letter];
-  if (!style) return null;
   const decoyParts = decoyPart === undefined ? [] : decoyPart.split('-');
   const ids = [...parts, ...decoyParts].map(partToId);
   if (ids.some(id => id === null)) return null;
@@ -80,9 +80,9 @@ export function challengeFromCode(roster: RosterPerson[], code: string): Challen
   return { ok: true, challenge: { style: ids.style, puzzle: { a, b, chain: chain as RosterPerson[], decoys: decoys as RosterPerson[] } } };
 }
 
-/** The sharer's score from a `vs` parameter: a whole number from 0 to 99, otherwise none. */
+/** The sharer's score from a `vs` parameter: a whole number from 0 to 999, otherwise none. */
 export function parseScore(raw: string | string[] | null | undefined): number | null {
-  return typeof raw === 'string' && /^(0|[1-9][0-9]?)$/.test(raw) ? Number(raw) : null;
+  return typeof raw === 'string' && /^(0|[1-9][0-9]{0,2})$/.test(raw) ? Number(raw) : null;
 }
 
 /** How a viewer's score compares with the sharer's; lower is better in every style. */
